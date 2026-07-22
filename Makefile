@@ -1,14 +1,22 @@
-# Developer shortcuts extracted from README.md
+# Developer and CI shortcuts. Prefer these targets over raw commands.
 # Usage: make <target>
+# CI tip: set PY=python when a venv is already active (skips `uv run`).
 
 .DEFAULT_GOAL := help
 
 INDEX_URL ?= https://community.opengroup.org/api/v4/projects/465/packages/pypi/simple/
 PORT ?= 8080
 IMAGE_TAG ?= os-wellbore-ddms:dev
+DOCKERFILE ?= ./build/Dockerfile
+EXTRA_TAGS ?=
+DOCKER_BUILD_ARGS ?=
 PKG ?=
+PYTEST_ARGS ?=
+# Local default uses uv; override in CI, e.g. make test-unit PY=python
+PY ?= uv run python
 
-.PHONY: help sync sync-prod lock lock-upgrade regenerate-requirements gen-requirements \
+.PHONY: help sync sync-prod lock lock-upgrade lock-upgrade-package \
+	regenerate-requirements gen-requirements verify-requirements \
 	test test-unit test-parallel test-serial lint run run-uvicorn \
 	docker-build docker-run
 
@@ -20,16 +28,17 @@ help:
 	@echo "  lock-upgrade             uv lock --upgrade + regenerate requirements*.txt"
 	@echo "  lock-upgrade-package PKG=name  upgrade one package + regenerate requirements*.txt"
 	@echo "  regenerate-requirements  ./scripts/regenerate-requirements.sh"
-	@echo "  test / test-unit         unit tests with coverage (README)"
+	@echo "  verify-requirements      uv lock --locked + regenerate (CI drift check)"
+	@echo "  test / test-unit         unit tests with coverage (PYTEST_ARGS= for extras)"
 	@echo "  test-parallel            unit tests with pytest-xdist (-n auto)"
 	@echo "  test-serial              unit tests marked serial only"
-	@echo "  lint                     pylint app"
+	@echo "  lint                     pylint app (override PY=python in CI)"
 	@echo "  run PORT=$(PORT)         python main.py --port PORT --dev_mode 1"
 	@echo "  run-uvicorn PORT=$(PORT) uvicorn app.wdms_app:wdms_app --port PORT"
-	@echo "  docker-build IMAGE_TAG=… build ./build/Dockerfile"
+	@echo "  docker-build             build image (IMAGE_TAG, DOCKERFILE, EXTRA_TAGS, DOCKER_BUILD_ARGS)"
 	@echo "  docker-run PORT=… IMAGE_TAG=…  run local container (README)"
 
-# --- Dependencies (README: Install / How to update Python dependencies) ---
+# --- Dependencies ---
 
 sync:
 	uv sync
@@ -54,39 +63,51 @@ regenerate-requirements:
 # Alias kept for the target name that already exists on master.
 gen-requirements: regenerate-requirements
 
-# --- Tests (README: Unit Tests) ---
+verify-requirements:
+	uv lock --locked
+	./scripts/regenerate-requirements.sh
+
+# --- Tests ---
 
 test: test-unit
 
 test-unit:
-	uv run python -m pytest \
+ifeq ($(WITH_COVERAGE),0)
+	$(PY) -m pytest \
+		--junit-xml=unit_tests_report.xml \
+		$(PYTEST_ARGS) \
+		tests/unit
+else
+	$(PY) -m pytest \
 		--junit-xml=unit_tests_report.xml \
 		--cov=app --cov-report=html --cov-report=xml \
+		$(PYTEST_ARGS) \
 		tests/unit
+endif
 
 test-parallel:
-	uv run python -m pytest -n auto -m "not serial" tests/unit
+	$(PY) -m pytest -n auto -m "not serial" $(PYTEST_ARGS) tests/unit
 
 test-serial:
-	uv run python -m pytest -n 0 -m "serial" tests/unit
+	$(PY) -m pytest -n 0 -m "serial" $(PYTEST_ARGS) tests/unit
 
-# --- Lint (CI pylint job) ---
+# --- Lint ---
 
 lint:
-	uv run pylint app
+	$(PY) -m pylint app
 
-# --- Run locally (README: Run the service locally) ---
+# --- Run locally ---
 
 run:
-	uv run python main.py --port $(PORT) --dev_mode 1
+	$(PY) main.py --port $(PORT) --dev_mode 1
 
 run-uvicorn:
-	uv run uvicorn app.wdms_app:wdms_app --port $(PORT)
+	$(PY) -m uvicorn app.wdms_app:wdms_app --port $(PORT)
 
-# --- Docker (README: Build WellboreDMS) ---
+# --- Docker ---
 
 docker-build:
-	docker build -t=$(IMAGE_TAG) --rm . -f ./build/Dockerfile
+	docker build -t=$(IMAGE_TAG) $(EXTRA_TAGS) --rm . -f $(DOCKERFILE) $(DOCKER_BUILD_ARGS)
 
 docker-run:
 	docker run -d -p $(PORT):8080 \

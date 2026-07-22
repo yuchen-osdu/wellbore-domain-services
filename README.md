@@ -92,11 +92,12 @@ Targets that change `uv.lock` (`make lock`, `make lock-upgrade`,
 | `make lock-upgrade` | `uv lock --upgrade` + regenerate `requirements*.txt` |
 | `make lock-upgrade-package PKG=…` | upgrade one package + regenerate `requirements*.txt` |
 | `make regenerate-requirements` | `./scripts/regenerate-requirements.sh` |
-| `make test` | unit tests with coverage |
+| `make verify-requirements` | `uv lock --locked` + regenerate (CI drift check) |
+| `make test` | unit tests with coverage (`PY=python`, `PYTEST_ARGS=`, `WITH_COVERAGE=0` for CI) |
 | `make test-parallel` / `make test-serial` | xdist / serial-marked tests |
-| `make lint` | `pylint app` |
+| `make lint` | `pylint app` (`PY=python` in CI) |
 | `make run` / `make run-uvicorn` | local server (`PORT=`, default 8080) |
-| `make docker-build` / `make docker-run` | build / run local image (`IMAGE_TAG=`, `PORT=`) |
+| `make docker-build` / `make docker-run` | build / run image (`IMAGE_TAG=`, `DOCKERFILE=`, `DOCKER_BUILD_ARGS=`, `PORT=`) |
 
 ## Install Software and Packages
 
