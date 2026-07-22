@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import time
 from typing import Any, List
 
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -30,6 +31,7 @@ from app.context import get_or_create_ctx
 from app import conf
 from app.helper.logger import get_logger
 from app.helper import traces_ot
+from app.helper import metric
 
 
 class TracingMiddlewareOT(BaseHTTPMiddleware):
@@ -104,6 +106,7 @@ class TracingMiddlewareOT(BaseHTTPMiddleware):
             get_logger().debug(f'Request start: {request.method} {request.url}')
 
             response = None
+            started = time.perf_counter()
             try:
                 response = await call_next(request)
                 return response
@@ -116,3 +119,14 @@ class TracingMiddlewareOT(BaseHTTPMiddleware):
                 status = response.status_code if response else HTTP_500_INTERNAL_SERVER_ERROR
                 get_logger().info(utils.process_message(request, status))
                 self._after_request(request, response)
+                http_route = (
+                    request.scope['route'].path
+                    if "route" in request.scope
+                    else request.scope['path']
+                )
+                metric.record_http_request(
+                    method=request.method,
+                    route=utils.truncate_long_url(http_route),
+                    status_code=status,
+                    duration_s=time.perf_counter() - started,
+                )

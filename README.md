@@ -517,3 +517,9 @@ For more information: <https://docs.astral.sh/uv/>
 
 OpenTelemetry libraries are used to record incoming requests metrics (execution time, result code, etc...).
 At the moment, 100% of the requests are recorded.
+
+Cloud-specific exporters are used for Azure Monitor and Google Cloud Trace. For Community
+Implementation (baremetal), set `OTEL_EXPORTER_OTLP_ENDPOINT` (and optionally
+`OTEL_EXPORTER_OTLP_PROTOCOL`, default `grpc`) to export traces and metrics to the CIMPL
+OpenTelemetry collector. After deploy, traces are visible in
+[Jaeger](https://jaeger.dev1.osdu-cimpl.opengroup.org/).
