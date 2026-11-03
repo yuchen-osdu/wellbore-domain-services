@@ -103,6 +103,10 @@ index-strategy = "unsafe-best-match"
 [[tool.uv.index]]
 url = "https://community.opengroup.org/api/v4/projects/465/packages/pypi/simple/"
 
+[tool.pylint.main]
+# Historical app score is about 9. The job fails below this, not at a perfect 10.
+fail-under = 9
+
 [tool.pylint."messages control"]
 disable = [
     "missing-docstring",

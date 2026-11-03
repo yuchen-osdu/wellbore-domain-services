@@ -293,7 +293,7 @@ class Context:
     def x_app_id(self) -> Optional[str]:
         return self._x_app_id
 
-    def __dict__(self):
+    def _log_dict(self):
         return {
             "tracer": self.tracer,
             "correlation_id": self.correlation_id,
@@ -308,7 +308,7 @@ class Context:
         }
 
     def __repr__(self):
-        return json.dumps(self.__dict__())
+        return json.dumps(self._log_dict())
 
 
 def get_ctx() -> Context:

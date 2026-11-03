@@ -37,7 +37,7 @@ def _create_otlp_metric_exporter(protocol: str):
             OTLPMetricExporter,
         )
         return OTLPMetricExporter()
-    from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import (
+    from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import (  # pylint: disable=import-error,no-name-in-module
         OTLPMetricExporter,
     )
     return OTLPMetricExporter()

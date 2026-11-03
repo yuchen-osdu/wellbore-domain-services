@@ -68,7 +68,7 @@ def _create_otlp_span_exporter(protocol: str):
             OTLPSpanExporter,
         )
         return OTLPSpanExporter()
-    from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import (
+    from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import (  # pylint: disable=import-error,no-name-in-module
         OTLPSpanExporter,
     )
     return OTLPSpanExporter()
