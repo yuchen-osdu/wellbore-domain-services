@@ -42,20 +42,6 @@ def get_otlp_protocol() -> str:
     return (protocol or "grpc").strip().lower()
 
 
-def normalize_otlp_endpoint(endpoint: str, protocol: str) -> str:
-    """Normalize collector URL for the chosen OTLP protocol.
-
-    CIMPL CI injects endpoints like ``http://otel-collector...:4317`` while the
-    gRPC Python exporter expects ``host:port`` without a URL scheme.
-    """
-    if protocol == "grpc":
-        if endpoint.startswith("https://"):
-            endpoint = endpoint[len("https://"):]
-        elif endpoint.startswith("http://"):
-            endpoint = endpoint[len("http://"):]
-    return endpoint.rstrip("/")
-
-
 def _create_azure_exporter(connection_str):
     from azure.monitor.opentelemetry.exporter import AzureMonitorTraceExporter
 
@@ -74,17 +60,18 @@ def _create_aws_exporter(endpoint):
     return OTLPSpanExporter(endpoint=endpoint)
 
 
-def _create_otlp_span_exporter(endpoint: str, protocol: str):
-    normalized = normalize_otlp_endpoint(endpoint, protocol)
+def _create_otlp_span_exporter(protocol: str):
+    # No endpoint argument: the SDK reads OTEL_EXPORTER_OTLP_ENDPOINT, appends
+    # /v1/traces for HTTP, and chooses TLS from the URL scheme.
     if protocol in ("http/protobuf", "http/json", "http"):
         from opentelemetry.exporter.otlp.proto.http.trace_exporter import (
             OTLPSpanExporter,
         )
-        return OTLPSpanExporter(endpoint=normalized)
+        return OTLPSpanExporter()
     from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import (
         OTLPSpanExporter,
     )
-    return OTLPSpanExporter(endpoint=normalized, insecure=True)
+    return OTLPSpanExporter()
 
 
 def initialize_tracer(*, service_name: str, config):
@@ -125,7 +112,7 @@ def initialize_tracer(*, service_name: str, config):
         if otlp_endpoint:
             protocol = get_otlp_protocol()
             print(f"Registering OpenTelemetry OTLPSpanExporter ({protocol})")
-            exporter = _create_otlp_span_exporter(otlp_endpoint, protocol)
+            exporter = _create_otlp_span_exporter(protocol)
         else:
             print("No trace will be exported")
 

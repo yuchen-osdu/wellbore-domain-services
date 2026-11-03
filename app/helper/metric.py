@@ -22,7 +22,6 @@ from app.conf import Config
 from app.helper.traces_ot import (
     get_otlp_endpoint,
     get_otlp_protocol,
-    normalize_otlp_endpoint,
 )
 
 _http_request_counter = None
@@ -30,17 +29,18 @@ _http_request_duration = None
 _otlp_metrics_enabled = False
 
 
-def _create_otlp_metric_exporter(endpoint: str, protocol: str):
-    normalized = normalize_otlp_endpoint(endpoint, protocol)
+def _create_otlp_metric_exporter(protocol: str):
+    # No endpoint argument: the SDK reads OTEL_EXPORTER_OTLP_ENDPOINT, appends
+    # /v1/metrics for HTTP, and chooses TLS from the URL scheme.
     if protocol in ("http/protobuf", "http/json", "http"):
         from opentelemetry.exporter.otlp.proto.http.metric_exporter import (
             OTLPMetricExporter,
         )
-        return OTLPMetricExporter(endpoint=normalized)
+        return OTLPMetricExporter()
     from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import (
         OTLPMetricExporter,
     )
-    return OTLPMetricExporter(endpoint=normalized, insecure=True)
+    return OTLPMetricExporter()
 
 
 def _init_otlp_metrics(service_name: str, logger):
@@ -58,7 +58,7 @@ def _init_otlp_metrics(service_name: str, logger):
         otlp_endpoint,
     )
 
-    exporter = _create_otlp_metric_exporter(otlp_endpoint, protocol)
+    exporter = _create_otlp_metric_exporter(protocol)
     reader = PeriodicExportingMetricReader(exporter)
     resource = Resource(attributes={SERVICE_NAME: service_name})
     provider = MeterProvider(resource=resource, metric_readers=[reader])

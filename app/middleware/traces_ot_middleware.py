@@ -122,7 +122,7 @@ class TracingMiddlewareOT(BaseHTTPMiddleware):
                 http_route = (
                     request.scope['route'].path
                     if "route" in request.scope
-                    else request.scope['path']
+                    else "unmatched"
                 )
                 metric.record_http_request(
                     method=request.method,

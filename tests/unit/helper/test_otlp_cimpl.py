@@ -26,24 +26,43 @@ def _baremetal_config():
     return SimpleNamespace(cloud_provider=SimpleNamespace(value="baremetal"), get=lambda *_: None)
 
 
-def test_normalize_otlp_endpoint_strips_scheme_for_grpc():
-    assert (
-        traces_ot.normalize_otlp_endpoint(
-            "http://otel-collector.observability.svc.cluster.local:4317",
-            "grpc",
-        )
-        == "otel-collector.observability.svc.cluster.local:4317"
-    )
+def _patched_exporter(module_name: str, class_name: str):
+    exporter_cls = mock.Mock()
+    module = mock.Mock(**{class_name: exporter_cls})
+    return mock.patch.dict("sys.modules", {module_name: module}), exporter_cls
 
 
-def test_normalize_otlp_endpoint_keeps_scheme_for_http():
-    assert (
-        traces_ot.normalize_otlp_endpoint(
-            "http://otel-collector.observability.svc.cluster.local:4318",
-            "http/protobuf",
-        )
-        == "http://otel-collector.observability.svc.cluster.local:4318"
+def test_otlp_span_exporter_grpc_reads_env():
+    patcher, exporter_cls = _patched_exporter(
+        "opentelemetry.exporter.otlp.proto.grpc.trace_exporter",
+        "OTLPSpanExporter",
     )
+    with patcher:
+        created = traces_ot._create_otlp_span_exporter("grpc")
+    exporter_cls.assert_called_once_with()
+    assert created is exporter_cls.return_value
+
+
+def test_otlp_span_exporter_http_reads_env():
+    patcher, exporter_cls = _patched_exporter(
+        "opentelemetry.exporter.otlp.proto.http.trace_exporter",
+        "OTLPSpanExporter",
+    )
+    with patcher:
+        created = traces_ot._create_otlp_span_exporter("http/protobuf")
+    exporter_cls.assert_called_once_with()
+    assert created is exporter_cls.return_value
+
+
+def test_otlp_metric_exporter_reads_env():
+    patcher, exporter_cls = _patched_exporter(
+        "opentelemetry.exporter.otlp.proto.grpc.metric_exporter",
+        "OTLPMetricExporter",
+    )
+    with patcher:
+        created = metric._create_otlp_metric_exporter("grpc")
+    exporter_cls.assert_called_once_with()
+    assert created is exporter_cls.return_value
 
 
 def test_initialize_tracer_baremetal_without_otlp_has_no_exporter(monkeypatch):
@@ -73,10 +92,7 @@ def test_initialize_tracer_baremetal_with_otlp_registers_exporter(monkeypatch):
             config=_baremetal_config(),
         )
 
-    create_exporter.assert_called_once_with(
-        "http://otel-collector.observability.svc.cluster.local:4317",
-        "grpc",
-    )
+    create_exporter.assert_called_once_with("grpc")
     assert isinstance(provider, TracerProvider)
     processors = provider._active_span_processor._span_processors
     assert len(processors) == 1
