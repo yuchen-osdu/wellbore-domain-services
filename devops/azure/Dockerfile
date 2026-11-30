@@ -21,7 +21,7 @@ RUN apt-get update \
 COPY requirements.txt ./
 
 RUN pip install --no-cache-dir -r requirements.txt --extra-index-url "https://community.opengroup.org/api/v4/projects/465/packages/pypi/simple" \
-    && pip install --no-cache-dir --upgrade --force-reinstall "setuptools>=78.1.1" "msgpack>=1.2.1" \
+    && pip install --no-cache-dir --upgrade --force-reinstall "setuptools>=84.1.0" "msgpack>=1.2.1" \
     && rm -rf /root/.cache/pip /usr/local/lib/python3.*/ensurepip
 
 COPY ./app /app
