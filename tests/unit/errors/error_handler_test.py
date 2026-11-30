@@ -18,7 +18,7 @@ from unittest.mock import Mock, create_autospec, patch
 from fastapi import HTTPException
 from fastapi.exceptions import RequestValidationError
 import pytest
-from starlette.status import HTTP_422_UNPROCESSABLE_ENTITY
+from starlette.status import HTTP_422_UNPROCESSABLE_CONTENT
 
 from app.clients import StorageRecordServiceClient
 from app.errors.validation_error import http422_error_handler
@@ -123,7 +123,7 @@ async def test_validation_error_handler_omits_non_json_input(nope_logger_fixture
         RequestValidationError([error]),
     )
 
-    assert response.status_code == HTTP_422_UNPROCESSABLE_ENTITY
+    assert response.status_code == HTTP_422_UNPROCESSABLE_CONTENT
     assert json.loads(response.body) == {
         "errors": [{
             "loc": ["body", "log_unit"],
@@ -145,7 +145,7 @@ async def test_validation_error_handler_handles_missing_error_key(nope_logger_fi
         RequestValidationError([error]),
     )
 
-    assert response.status_code == HTTP_422_UNPROCESSABLE_ENTITY
+    assert response.status_code == HTTP_422_UNPROCESSABLE_CONTENT
     assert json.loads(response.body) == {
         "errors": [{
             "loc": ["body", "log_unit"],

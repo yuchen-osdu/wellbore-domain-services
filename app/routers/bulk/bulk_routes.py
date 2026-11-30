@@ -227,7 +227,7 @@ async def get_data_version(
     try:
         bulk_uri = bulk_uri_access.get_bulk_uri(record=record)
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                             detail='Record contains an invalid bulk URI')
 
     try:
@@ -316,7 +316,7 @@ async def complete_session(
                     try:
                         previous_bulk_uri = bulk_uri_access.get_bulk_uri(record)
                     except ValueError:
-                        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                                             detail=f'Record with version {i_session.session.fromVersion} from which '
                                                    f'update contains an invalid bulk URI')
 

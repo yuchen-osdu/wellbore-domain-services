@@ -153,7 +153,7 @@ async def test_post_data_merge_extension_properties(test_app_without_consistency
     data_to_send = df.to_json(orient='split', date_format='iso')
     headers = {'content-type': 'application/json', **local_partition_header}
 
-    write_response = await client.post(f'{chunking_url}/{record_id}/data', data=data_to_send, headers=headers)
+    write_response = await client.post(f'{chunking_url}/{record_id}/data', content=data_to_send, headers=headers)
     assert write_response.status_code == 200
 
     get_response = await client.get(f'{chunking_url}/{record_id}', headers=local_partition_header)
@@ -214,7 +214,7 @@ async def test_send_all_data_once(test_app_without_consistency_client,
     get_response_no_data = await client.get(f'{chunking_url}/{record_id}/data', headers=headers)
     assert get_response_no_data.status_code == 404
 
-    write_response = await client.post(f'{chunking_url}/{record_id}/data', data=data_to_send, headers=headers)
+    write_response = await client.post(f'{chunking_url}/{record_id}/data', content=data_to_send, headers=headers)
     assert write_response.status_code == 200
 
     get_response = await client.get(f'{chunking_url}/{record_id}/data',
@@ -273,7 +273,7 @@ async def test_overwrite_data_by_chunk_append(test_app_without_consistency_clien
     initial_df = generate_df(['MD', 'X'], range(5))
 
     write_response = await client.post(f'{chunking_url}/{record_id}/data',
-                                 data=initial_df.to_json(orient='split', date_format='iso'),
+                                 content=initial_df.to_json(orient='split', date_format='iso'),
                                  headers=headers)
 
     assert write_response.status_code == 200
@@ -317,7 +317,7 @@ async def _send_chunk(client, url, header, chunk_df, data_format):
     else:
         raise ValueError(f"Unknown content-type: '{data_format}'")
 
-    chunk_response = await client.post(url, data=_df_to_format(chunk_df, data_format), headers=headers)
+    chunk_response = await client.post(url, content=_df_to_format(chunk_df, data_format), headers=headers)
     if chunk_response.status_code != 200:
         print(f"Failed to send chunk: {chunk_response.status_code}, {chunk_response.text}")
     assert chunk_response.status_code == 200
@@ -502,7 +502,7 @@ async def test_abandon_session_with_data_push_data_again(test_app_without_consis
 
     chunk_1 = generate_df(['MD', 'X'], range(5, 10))
     await client.post(f'{chunking_url}/{record_id}/sessions/{session_id}/data',
-                data=chunk_1.to_json(orient='split'),
+                content=chunk_1.to_json(orient='split'),
                 headers={'Content-Type': 'application/json', **local_partition_header})
 
     abort_session_response = await client.patch(f'{chunking_url}/{record_id}/sessions/{session_id}',
@@ -514,7 +514,7 @@ async def test_abandon_session_with_data_push_data_again(test_app_without_consis
 
     chunk_2 = generate_df(['MD', 'X'], range(11, 20))
     chunk2_response = await client.post(f'{chunking_url}/{record_id}/sessions/{session_id}/data',
-                                  data=chunk_2.to_json(orient='split'),
+                                  content=chunk_2.to_json(orient='split'),
                                   headers={'Content-Type': 'application/json', **local_partition_header})
     assert chunk2_response.status_code == 400
 
@@ -614,7 +614,7 @@ async def test_valid_session_double_commit(test_app_without_consistency_client,
 
     chunk_1 = generate_df(['MD', 'X'], range(5, 10))
     await client.post(f'{chunking_url}/{record_id}/sessions/{session_id}/data',
-                      data=chunk_1.to_json(orient='split'),
+                      content=chunk_1.to_json(orient='split'),
                       headers={'Content-Type': 'application/json', **local_partition_header})
 
     abort_session_response_try1 = await client.patch(f'{chunking_url}/{record_id}/sessions/{session_id}',
@@ -712,14 +712,14 @@ async def test_session_sent_same_col_different_types(test_app_without_consistenc
 
     chunk_1 = generate_df(['MD', 'X'], range(10))
     chunk_response_1 = await client.post(f'{chunking_url}/{record_id}/sessions/{session_id}/data',
-                                   data=chunk_1.to_json(orient='split'),
+                                   content=chunk_1.to_json(orient='split'),
                                    headers={'Content-Type': 'application/json', **local_partition_header})
     assert chunk_response_1.status_code == 200
 
     chunk_2 = generate_df(['float_MD', 'str_X'], range(10, 20))
     chunk_2.rename(columns={'float_MD': 'MD', 'str_X': 'X'}, inplace=True)
     chunk_response_2 = await client.post(f'{chunking_url}/{record_id}/sessions/{session_id}/data',
-                                   data=chunk_2.to_json(orient='split'),
+                                   content=chunk_2.to_json(orient='split'),
                                    headers={'Content-Type': 'application/json', **local_partition_header})
     assert chunk_response_2.status_code == 200
 
@@ -769,7 +769,7 @@ async def test_session_chunk_int(test_app_without_consistency_client,
     if content_type_header.endswith('parquet') and any((type(c) is str for c in columns_type)):
         expected_code = 200
 
-    write_response = await client.post(f'{chunking_url}/{record_id}/data', data=data_to_send, headers=headers)
+    write_response = await client.post(f'{chunking_url}/{record_id}/data', content=data_to_send, headers=headers)
     assert write_response.status_code == expected_code
 
     session_response = await client.post(f'{chunking_url}/{record_id}/sessions',
@@ -779,7 +779,7 @@ async def test_session_chunk_int(test_app_without_consistency_client,
     session_id = session_response.json()['id']
 
     chunk_response_1 = await client.post(f'{chunking_url}/{record_id}/sessions/{session_id}/data',
-                                   data=data_to_send,
+                                   content=data_to_send,
                                    headers=headers)
     assert chunk_response_1.status_code == expected_code
 
@@ -835,7 +835,7 @@ async def test_session_update_previous_version(test_app_without_consistency_clie
     # create the different version of data
     for data in version_data:
         write_response = await client.post(f'{chunking_url}/{record_id}/data',
-                                     data=data.to_parquet(engine="pyarrow"),
+                                     content=data.to_parquet(engine="pyarrow"),
                                      headers=headers)
         assert write_response.status_code == 200
 
@@ -855,7 +855,7 @@ async def test_session_update_previous_version(test_app_without_consistency_clie
 
         new_curve = generate_df(['New'], range(nb_rows))
         chunk_response = await client.post(f'{chunking_url}/{record_id}/sessions/{session_id}/data',
-                                     data=new_curve.to_parquet(engine="pyarrow"),
+                                     content=new_curve.to_parquet(engine="pyarrow"),
                                      headers=headers)
         assert chunk_response.status_code == 200
 
@@ -890,7 +890,7 @@ async def test_parquet_maintain_float_type(test_app_without_consistency_client,
 
     # Without session
     write_response = await client.post(f'{chunking_url}/{record_id}/data',
-                                 data=df.to_parquet(engine="pyarrow"),
+                                 content=df.to_parquet(engine="pyarrow"),
                                  headers={'Content-Type': 'application/x-parquet', **local_partition_header})
     assert write_response.status_code == 200
     get_response = await client.get(f'{chunking_url}/{record_id}/data', headers=local_partition_header)
@@ -909,7 +909,7 @@ async def test_parquet_maintain_float_type(test_app_without_consistency_client,
     new_chunk = new_chunk.astype({'float_32': 'float32', 'float_64': 'float64'})
 
     chunk_response = await client.post(f'{chunking_url}/{record_id}/sessions/{session_id}/data',
-                                 data=new_chunk.to_parquet(engine="pyarrow"),
+                                 content=new_chunk.to_parquet(engine="pyarrow"),
                                  headers={'Content-Type': 'application/x-parquet', **local_partition_header})
     assert chunk_response.status_code == 200
     commit_response = await client.patch(f'{chunking_url}/{record_id}/sessions/{session_id}',
@@ -966,7 +966,7 @@ async def test_send_json_parquet_in_one_session(test_app_without_consistency_cli
     chunk_2 = generate_df(['COLUMN_MD', 'COLUMN_X'], range(15, 20))
     headers = {'content-type': 'application/x-parquet', **local_partition_header}
     response_chunk_2 = await client.post(f'{chunking_url}/{record_id}/sessions/{session_id}/data',
-                                   data=chunk_2.to_parquet(engine="pyarrow"), headers=headers)
+                                   content=chunk_2.to_parquet(engine="pyarrow"), headers=headers)
     assert response_chunk_2.status_code == 200
 
     # COMMIT session
@@ -1005,7 +1005,7 @@ async def test_send_parquet_json_in_one_session(test_app_without_consistency_cli
     headers = {'content-type': 'application/x-parquet', **local_partition_header}
 
     response_chunk_1 = await client.post(f'{chunking_url}/{record_id}/sessions/{session_id}/data',
-                                   data=chunk_1.to_parquet(engine="pyarrow"), headers=headers)
+                                   content=chunk_1.to_parquet(engine="pyarrow"), headers=headers)
     assert response_chunk_1.status_code == 200
 
     # append first chunk - JSON
@@ -1111,7 +1111,7 @@ async def test_get_bulk_data_with_filters(test_app_without_consistency_client,
     headers = {'content-type': 'application/x-parquet', **local_partition_header}
     chunking_url = Definitions[entity_type]['chunking_url']
     response_send_data = await client.post(f'{chunking_url}/{record_id}/data',
-                                     data=dataframe_for_filters.to_parquet(engine="pyarrow"), headers=headers)
+                                     content=dataframe_for_filters.to_parquet(engine="pyarrow"), headers=headers)
     assert response_send_data.status_code == 200
 
     header_get_data = {'Accept': 'application/parquet', **local_partition_header}
@@ -1121,7 +1121,7 @@ async def test_get_bulk_data_with_filters(test_app_without_consistency_client,
                                          params={'filter': params})
     df = _create_df_from_response(response_get_data)
 
-    expected_df = expected(dataframe_for_filters)
+    expected_df = expected(dataframe_for_filters).copy()
     expected_df["C"] = expected_df["C"].astype("string")
     assert_frame_equal(df, expected(expected_df), check_dtype=False)
 
@@ -1142,7 +1142,7 @@ async def test_get_bulk_data_with_filters_curves_offset(test_app_without_consist
     headers = {'content-type': 'application/x-parquet', **local_partition_header}
     chunking_url = Definitions[entity_type]['chunking_url']
     response_send_data = await client.post(f'{chunking_url}/{record_id}/data',
-                                     data=dataframe_for_filters.to_parquet(engine="pyarrow"), headers=headers)
+                                     content=dataframe_for_filters.to_parquet(engine="pyarrow"), headers=headers)
     assert response_send_data.status_code == 200
 
     header_get_data = {'Accept': 'application/parquet', **local_partition_header}
@@ -1177,7 +1177,7 @@ async def test_get_bulk_data_with_filters_curves_offset_describe(test_app_withou
     headers = {'content-type': 'application/x-parquet', **local_partition_header}
     chunking_url = Definitions[entity_type]['chunking_url']
     response_send_data = await client.post(f'{chunking_url}/{record_id}/data',
-                                     data=dataframe_for_filters.to_parquet(engine="pyarrow"), headers=headers)
+                                     content=dataframe_for_filters.to_parquet(engine="pyarrow"), headers=headers)
     assert response_send_data.status_code == 200
 
     header_get_data = {'Accept': 'application/parquet', **local_partition_header}
@@ -1208,7 +1208,7 @@ async def test_get_bulk_data_with_filters_fail(test_app_without_consistency_clie
     headers = {'content-type': 'application/x-parquet', **local_partition_header}
     chunking_url = Definitions[entity_type]['chunking_url']
     response_send_data = await client.post(f'{chunking_url}/{record_id}/data',
-                                     data=dataframe_for_filters.to_parquet(engine="pyarrow"), headers=headers)
+                                     content=dataframe_for_filters.to_parquet(engine="pyarrow"), headers=headers)
     assert response_send_data.status_code == 200
 
     header_get_data = {'Accept': 'application/parquet', **local_partition_header}
@@ -1243,7 +1243,7 @@ async def test_none_in_index_error(test_app_without_consistency_client,
         df = df.set_index('float-COLUMN_MD')
 
     response_get_data = await client.post(f'{chunking_url}/{record_id}/data',
-                                    data=df.to_parquet(engine="pyarrow"),
+                                    content=df.to_parquet(engine="pyarrow"),
                                     headers={'content-type': 'application/parquet', **local_partition_header})
     assert response_get_data.status_code == 422
 
@@ -1265,12 +1265,12 @@ async def test_read_too_many_columns(test_app_without_consistency_client,
 
     df = generate_df([f'var[{i}]' for i in range(int(WRITE_MAX_COLUMNS_COUNT/2) + 1)], range(5))
     response = await client.post(f'{chunking_url}/{record_id}/sessions/{session_id}/data',
-                           data=df.to_parquet(engine="pyarrow"),
+                           content=df.to_parquet(engine="pyarrow"),
                            headers={'content-type': 'application/parquet', **local_partition_header})
     assert response.status_code == 200
     df = generate_df([f'var[{i}]' for i in range(int(WRITE_MAX_COLUMNS_COUNT/2) + 1, WRITE_MAX_COLUMNS_COUNT + 1)], range(5))
     response = await client.post(f'{chunking_url}/{record_id}/sessions/{session_id}/data',
-                           data=df.to_parquet(engine="pyarrow"),
+                           content=df.to_parquet(engine="pyarrow"),
                            headers={'content-type': 'application/parquet', **local_partition_header})
     assert response.status_code == 200
 
@@ -1314,7 +1314,7 @@ async def test_many_columns_ensure_effective_cols_count_matter(test_app_without_
     effective_cols_count = 50
     df = generate_df([f'var[{i}]' for i in range(effective_cols_count)], range(2))
     write_response = await client.post(f'{chunking_url}/{record_id}/data',
-                                 data=df.to_parquet(engine="pyarrow"),
+                                 content=df.to_parquet(engine="pyarrow"),
                                  headers={'content-type': 'application/parquet', **local_partition_header})
     assert write_response.status_code == 200
 
@@ -1336,7 +1336,7 @@ async def test_write_too_many_columns(test_app_without_consistency_client,
 
     df = generate_df([f'var[{i}]' for i in range(READ_MAX_COLUMNS_COUNT + 1)], range(2))
     response = await client.post(f'{chunking_url}/{record_id}/data',
-                           data=df.to_parquet(engine="pyarrow"),
+                           content=df.to_parquet(engine="pyarrow"),
                            headers={'content-type': 'application/parquet', **local_partition_header})
     assert response.status_code == 413
     assert 'Too many columns' in response.text
@@ -1359,7 +1359,7 @@ async def test_write_too_many_columns_session(test_app_without_consistency_clien
 
     df = generate_df([f'var[{i}]' for i in range(WRITE_MAX_COLUMNS_COUNT + 1)], range(2))
     response = await client.post(f'{chunking_url}/{record_id}/sessions/{session_id}/data',
-                           data=df.to_parquet(engine="pyarrow"),
+                           content=df.to_parquet(engine="pyarrow"),
                            headers={'content-type': 'application/parquet', **local_partition_header})
     assert response.status_code == 413
     assert 'Too many columns' in response.text
@@ -1418,7 +1418,7 @@ async def test_bulk_tracing(test_app_without_consistency_client,
         assert_mock_chunk(mock_mock, retrieved_df)
 
         data_df = generate_df(['A', 'B', 'C'], range(0, 30))
-        write_response = await client.post(f'{chunking_url}/{record_id}/data', data=_df_to_format(data_df, 'parquet'),
+        write_response = await client.post(f'{chunking_url}/{record_id}/data', content=_df_to_format(data_df, 'parquet'),
                                      headers={'content-type': 'application/parquet', **local_partition_header})
         assert write_response.status_code == 200
         assert_mock_chunk(mock_mock, data_df)

@@ -25,8 +25,8 @@ variables:
   AZURE_TEST_SUBDIR: tests/integration
   AZURE_TEST_TYPE: python
 
-  # ignore model_curated_test.py workaround because ci/cd hang-out when test are long.
-  PYTEST_OPTIONS: "--ignore=tests/unit/model/model_curated_test.py --durations=25 --strict-markers"
+  # -rs lists the reason of every skipped test in the job log.
+  PYTEST_OPTIONS: "--durations=25 --strict-markers -rs"
 
 include:
   - project: "osdu/platform/ci-cd-pipelines"

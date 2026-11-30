@@ -61,7 +61,7 @@ class BulkCurvesNotFound (BulkError):
 
 
 class BulkNotProcessable(BulkError):
-    http_status = status.HTTP_422_UNPROCESSABLE_ENTITY
+    http_status = status.HTTP_422_UNPROCESSABLE_CONTENT
 
     def __init__(self, bulk_id=None, message=None):
         ex_message = 'bulk '
