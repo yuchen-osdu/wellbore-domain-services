@@ -39,6 +39,9 @@ You need to set variables in **values.yaml** file using any code editor. Some of
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|----------|
 |**data.WDMSWorkerHost** | wellbore-worker URL | string | `http://wellbore-worker` | yes |
+|**data.otelExporterEndpoint** | OpenTelemetry collector endpoint (`OTEL_EXPORTER_OTLP_ENDPOINT`), e.g. `http://otel-collector.observability.svc.cluster.local:4317` | string | `""` | no |
+|**data.otelExporterProtocol** | OpenTelemetry exporter protocol (`OTEL_EXPORTER_OTLP_PROTOCOL`), e.g. `grpc` | string | `""` | no |
+|**data.javaToolOptions** | Unused for Python WDMS; accepted so CIMPL CI `--set data.javaToolOptions=...` is harmless | string | `""` | no |
 
 ### Deployment variables
 

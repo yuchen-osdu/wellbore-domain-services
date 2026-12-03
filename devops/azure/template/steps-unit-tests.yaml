@@ -52,11 +52,12 @@ steps:
 
       echo ----- run tests --------
       includeCoverage="${{ lower(parameters.include_coverage) }}"
+      suite_args="-o junit_suite_name=wdms_ut_python_${{ parameters.python_version }}"
       if $includeCoverage
       then
-        python -m pytest --junit-xml=unit_tests_report.xml -o junit_suite_name=wdms_ut_python_${{ parameters.python_version }} --cov=app --cov-report=html --cov-report=xml ./tests/unit
+        make test-unit PY=python PYTEST_ARGS="$suite_args"
       else
-        python -m pytest --junit-xml=unit_tests_report.xml -o junit_suite_name=wdms_ut_python_${{ parameters.python_version }} ./tests/unit
+        make test-unit PY=python WITH_COVERAGE=0 PYTEST_ARGS="$suite_args"
       fi
 
       echo ----- teardown --------

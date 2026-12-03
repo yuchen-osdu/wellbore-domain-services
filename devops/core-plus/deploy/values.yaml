@@ -17,6 +17,10 @@ data:
   imagePullPolicy: "IfNotPresent"
   serviceAccountName: "wellbore"
   WDMSWorkerHost: "http://wellbore-worker"
+  # OTEL (injected by cimpl-deploy; javaToolOptions unused for Python)
+  javaToolOptions: ""
+  otelExporterEndpoint: ""
+  otelExporterProtocol: ""
 
 conf:
   configmap: "wellbore-config"

@@ -60,7 +60,7 @@ azure_containerize:
     - echo "Azure Deployment for Wellbore DMS"
     # Dockerfile used from AZURE_DOCKER_SUBDIR
     - echo "Startup docker build is $AZURE_DOCKER_SUBDIR"
-    - docker build -f $AZURE_DOCKER_SUBDIR -t $CI_REGISTRY_IMAGE/$SHA_IMAGE .
+    - make docker-build IMAGE_TAG="$CI_REGISTRY_IMAGE/$SHA_IMAGE" DOCKERFILE="$AZURE_DOCKER_SUBDIR"
     # Gitlab Container Registry
     - docker push ${CI_REGISTRY_IMAGE}/$SHA_IMAGE
     - docker tag $CI_REGISTRY_IMAGE/$SHA_IMAGE $CI_REGISTRY_IMAGE/$LATEST_IMAGE

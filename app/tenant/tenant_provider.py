@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# Config attributes such as partition_url are added at runtime.
+# pylint: disable=no-member
 from app.conf import Config
 from osdu.core.api.storage.tenant import Tenant
 
