@@ -36,7 +36,7 @@ def validate_record_id(api_config: APIConfiguration = Depends(get_api_config),
         for error_detail in e.errors():
             error_msg += error_detail.get('msg')
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=f"Invalid recordID: {error_msg}"
         )
 

@@ -43,7 +43,7 @@ class DMSV3RouterUtils:
     def raise_if_not_osdu_right_entities_kind(records: List[Record], state):
         for record in records:
             DMSV3RouterUtils.raise_if_not_osdu_right_entity_kind(record, state
-                                                                 , status.HTTP_422_UNPROCESSABLE_ENTITY
+                                                                 , status.HTTP_422_UNPROCESSABLE_CONTENT
                                                                  )
 
     @staticmethod
