@@ -13,7 +13,7 @@
 # limitations under the License.
 
 from fastapi import status, HTTPException
-from pyarrow.lib import ArrowException, ArrowInvalid
+from pyarrow.lib import ArrowException, ArrowInvalid  # pylint: disable=no-name-in-module
 from functools import wraps
 
 from app.helper.logger import get_logger

@@ -73,6 +73,32 @@ curl -X 'GET' '$OSDU_BASE_URL/api/os-wellbore-ddms/version' -H 'Authorization: B
 
 
 # How to contribute
+
+Prefer **Makefile targets** (`make …`) over running the underlying `uv`,
+`pytest`, `docker`, or shell commands directly. The Makefile keeps common
+workflows consistent (for example, any target that updates `uv.lock` also
+regenerates `requirements.txt` and `requirements_dev.txt`). Run `make help`
+for the full list.
+
+Targets that change `uv.lock` (`make lock`, `make lock-upgrade`,
+`make lock-upgrade-package`) also regenerate `requirements.txt` and
+`requirements_dev.txt` via `./scripts/regenerate-requirements.sh`.
+
+| Makefile target | What it runs |
+|-----------------|--------------|
+| `make sync` | `uv sync` (prod + dev) |
+| `make sync-prod` | `uv sync --no-dev` |
+| `make lock` | refresh `uv.lock` + regenerate `requirements*.txt` |
+| `make lock-upgrade` | `uv lock --upgrade` + regenerate `requirements*.txt` |
+| `make lock-upgrade-package PKG=…` | upgrade one package + regenerate `requirements*.txt` |
+| `make regenerate-requirements` | `./scripts/regenerate-requirements.sh` |
+| `make verify-requirements` | `uv lock --locked` + regenerate (CI drift check) |
+| `make test` | unit tests with coverage (`PY=python`, `PYTEST_ARGS=`, `WITH_COVERAGE=0` for CI) |
+| `make test-parallel` / `make test-serial` | xdist / serial-marked tests |
+| `make lint` | `pylint app` (`PY=python` in CI) |
+| `make run` / `make run-uvicorn` | local server (`PORT=`, default 8080) |
+| `make docker-build` / `make docker-run` | build / run image (`IMAGE_TAG=`, `DOCKERFILE=`, `DOCKER_BUILD_ARGS=`, `PORT=`) |
+
 ## Install Software and Packages
 
 This project uses [**uv**](https://docs.astral.sh/uv/) for dependency management.
@@ -90,10 +116,12 @@ OSDU GitLab CI templates, which install with `pip install -r`.
 
     ```bash
     # creates .venv and installs the locked prod + dev dependencies
-    uv sync
+    make sync
+    # equivalent: uv sync
 
     # for a production-only environment, omit the dev group
-    uv sync --no-dev
+    make sync-prod
+    # equivalent: uv sync --no-dev
     ```
 
    `uv sync` reads the private OSDU index from `[[tool.uv.index]]` in
@@ -155,12 +183,14 @@ OSDU GitLab CI templates, which install with `pip install -r`.
 ## Unit Tests
 
 ```bash
-# Install test dependencies
-pip install -r requirements_dev.txt --extra-index-url "https://community.opengroup.org/api/v4/projects/465/packages/pypi/simple/"
+# Install test dependencies (uv-managed env)
+make sync
 
-
-# run tests
-python -m pytest --junit-xml=unit_tests_report.xml --cov=app --cov-report=html --cov-report=xml tests/unit
+# run tests (coverage + junit report)
+make test
+# equivalent:
+# uv run python -m pytest --junit-xml=unit_tests_report.xml \
+#   --cov=app --cov-report=html --cov-report=xml tests/unit
 ```
 
 Coverage reports can be viewed after the command is run. The HTML reports are saved in the htmlcov directory.
@@ -230,11 +260,23 @@ to activate it add the following option:
 -n auto -m "not serial"
 ```
 
+Or via Makefile:
+
+```bash
+make test-parallel
+```
+
 With the option `-m "not serial` **Tests that do not support distribution can be marked with 'pytest.mark.serial' and will be ignored.**
 You can run them specifically in sequence in a second step by replacing the previous option with the following:
 
 ```
 -n 0 -m "serial"
+```
+
+Or via Makefile:
+
+```bash
+make test-serial
 ```
 
 In addition to speeding up the execution time of a large set of tests, it challenges the isolation of the tests more strongly than randomization.
@@ -283,16 +325,19 @@ Wellbore Data Management Service.
 1. Run the service
 
     ```bash
-    # Directly with Python
-    
-   # Run on specific port and enforce dev mode
-    python main.py --port MY_PORT --dev_mode 1
+    # Directly with Python (default port 8080; override with PORT=)
+    make run
+    # equivalent: uv run python main.py --port 8080 --dev_mode 1
+
+    # custom port
+    make run PORT=9000
     ```
     ```bash
-    # With Uvicorn (package) into venv already activated
-   
-   # Run on specific port
-    uvicorn app.wdms_app:wdms_app --port LOCAL_PORT
+    # With Uvicorn
+    make run-uvicorn
+    # equivalent: uv run uvicorn app.wdms_app:wdms_app --port 8080
+
+    make run-uvicorn PORT=9000
     ```
 
 Then access app on `http://localhost:<LOCAL_PORT>/api/os-wellbore-ddms/docs`
@@ -348,7 +393,6 @@ Data access layer implementation are available into [Wellbore-cloud libraries](h
 - osdu-core-lib-python-gcp
 - osdu-core-lib-python-azure
 - osdu-core-lib-python-aws
-- osdu-core-lib-python-ibm
 - osdu-core-lib-python-baremetal
 
 
@@ -407,19 +451,7 @@ Data access layer implementation are available into [Wellbore-cloud libraries](h
 
 #### AWS
 
-- The following environment variables are required when the cloud provider is set to AWS:
-  - SERVICE_HOST_SEARCH: The Search Service host
-  - SERVICE_HOST_SCHEMA: The Schema Service host
-  - SERVICE_HOST_STORAGE: The Storage Service host
-  - SERVICE_HOST_PARTITION: The Partition Service host
-
-  ```bash
-  python main.py -e CLOUD_PROVIDER aws \
-  -e SERVICE_HOST_SEARCH search_host \
-  -e SERVICE_HOST_SCHEMA schema_host \
-  -e SERVICE_HOST_STORAGE storage_host \
-  -e SERVICE_HOST_PARTITION partition_host 
-  ```
+AWS provider support has been removed from this repository.
 
 Note: If you're running locally, you may need to provide environmental variables in your IDE. Here is a sample for providing a `.env` file.
 
@@ -448,11 +480,14 @@ More document is available in the [WDMS wiki](https://community.opengroup.org/os
 ### Build Image with Docker
 
 ```bash
-# Set IMAGE_TAG
-IMAGE_TAG="os-wellbore-ddms:dev"
+# default IMAGE_TAG=os-wellbore-ddms:dev
+make docker-build
 
-# Build Image
-docker build -t=$IMAGE_TAG --rm . -f ./build/Dockerfile --build-arg PIP_WHEEL_DIR=python-packages
+# custom tag
+make docker-build IMAGE_TAG=os-wellbore-ddms:dev
+
+# equivalent:
+# docker build -t=$IMAGE_TAG --rm . -f ./build/Dockerfile
 ```
 
 ### Run Image
@@ -462,10 +497,16 @@ docker build -t=$IMAGE_TAG --rm . -f ./build/Dockerfile --build-arg PIP_WHEEL_DI
     Replace the LOCAL_PORT value with a local port
 
     ```bash
-    LOCAL_PORT=<local_port>
-    IMAGE_TAG=<image_name>
-   
-    docker run -d -p $LOCAL_PORT:8080 -e CLOUD_PROVIDER=local -e USE_LOCALFS_BLOB_STORAGE_WITH_PATH="/tmp" -e USE_INTERNAL_STORAGE_SERVICE_WITH_PATH="/tmp" -e OS_WELLBORE_DDMS_DEV_MODE=True -e USE_PARTITION_SERVICE=disabled $IMAGE_TAG
+    make docker-run PORT=<local_port> IMAGE_TAG=<image_name>
+
+    # equivalent:
+    # docker run -d -p $LOCAL_PORT:8080 \
+    #   -e CLOUD_PROVIDER=local \
+    #   -e USE_LOCALFS_BLOB_STORAGE_WITH_PATH="/tmp" \
+    #   -e USE_INTERNAL_STORAGE_SERVICE_WITH_PATH="/tmp" \
+    #   -e OS_WELLBORE_DDMS_DEV_MODE=True \
+    #   -e USE_PARTITION_SERVICE=disabled \
+    #   $IMAGE_TAG
     ```
 
 2. Access app on `http://127.0.0.1:<LOCAL_PORT>/api/os-wellbore-ddms/docs`
@@ -480,6 +521,9 @@ docker build -t=$IMAGE_TAG --rm . -f ./build/Dockerfile --build-arg PIP_WHEEL_DI
 
 ## How to update Python dependencies
 
+Prefer the Makefile targets below over calling `uv lock` or
+`./scripts/regenerate-requirements.sh` by hand.
+
 Dependencies are declared in `pyproject.toml` and pinned in `uv.lock` (the
 source of truth). The committed `requirements.txt` / `requirements_dev.txt` are
 generated exports of the lock.
@@ -487,7 +531,8 @@ generated exports of the lock.
 Anytime, you may want to ensure your virtual environment matches the lock:
 
 ```bash
-uv sync
+make sync
+# equivalent: uv sync
 ```
 
 If you want to update the lock to the most recent versions allowed by the
@@ -495,22 +540,35 @@ bounds set in `pyproject.toml`:
 
 ```bash
 # update every dependency within its pyproject bounds
-uv lock --upgrade
+make lock-upgrade
 
 # or update a single dependency, e.g. fastapi
-uv lock --upgrade-package fastapi
+make lock-upgrade-package PKG=fastapi
 ```
 
-To change a bound (for example to allow a newer major of fastapi), edit the
-relevant entry in `pyproject.toml` and re-run `uv lock`.
+Both commands update `uv.lock` and regenerate `requirements.txt` /
+`requirements_dev.txt`.
 
-After any change to `pyproject.toml` or `uv.lock`, regenerate the exported
-requirements files so the Docker/CI consumers stay in sync, and commit all of
-them together:
+To change a bound (for example to allow a newer major of fastapi), edit the
+relevant entry in `pyproject.toml`, then:
 
 ```bash
-./scripts/regenerate-requirements.sh
+make lock
+```
+
+That refreshes `uv.lock` from `pyproject.toml` and regenerates the exported
+requirements files (same as `./scripts/regenerate-requirements.sh`).
+
+Commit the lock and exports together:
+
+```bash
 git add pyproject.toml uv.lock requirements.txt requirements_dev.txt
+```
+
+If you changed `uv.lock` outside the Makefile, regenerate exports explicitly:
+
+```bash
+make regenerate-requirements
 ```
 
 CI enforces this: `uv lock --locked` fails the pipeline if `uv.lock` has drifted
@@ -530,3 +588,9 @@ For more information: <https://docs.astral.sh/uv/>
 
 OpenTelemetry libraries are used to record incoming requests metrics (execution time, result code, etc...).
 At the moment, 100% of the requests are recorded.
+
+Cloud-specific exporters are used for Azure Monitor and Google Cloud Trace. For Community
+Implementation (baremetal), set `OTEL_EXPORTER_OTLP_ENDPOINT` (and optionally
+`OTEL_EXPORTER_OTLP_PROTOCOL`, default `grpc`) to export traces and metrics to the CIMPL
+OpenTelemetry collector. After deploy, traces are visible in
+[Jaeger](https://jaeger.dev1.osdu-cimpl.opengroup.org/).
