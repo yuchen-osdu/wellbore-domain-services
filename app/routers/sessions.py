@@ -1,3 +1,6 @@
+# Copyright 2026 Petroniq
+# SPDX-License-Identifier: Apache-2.0
+
 from datetime import datetime
 from enum import Enum
 from typing import Union, List
@@ -131,7 +134,7 @@ to set "record.data.IsExtendedLoad" to **False** after completing the session
 )
 async def create_session(record_id: str,
                          request: Request,
-                         create_rq: CreateDataSessionRequest = Body(..., examples=create_sessions_examples),
+                         create_rq: CreateDataSessionRequest = Body(..., openapi_examples=create_sessions_examples),
                          with_storages: WithSessionStorages = Depends(get_session_dependencies),
                          consistency_checks: DataConsistencyChecks = Depends(get_data_consistency_checks)
                          ) -> Session:
