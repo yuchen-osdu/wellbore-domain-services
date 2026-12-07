@@ -1,6 +1,3 @@
-# Copyright 2026 Petroniq
-# SPDX-License-Identifier: Apache-2.0
-
 import abc
 from abc import ABC
 from typing import Optional, Annotated
