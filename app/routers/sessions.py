@@ -1,6 +1,3 @@
-# Copyright 2026 Petroniq
-# SPDX-License-Identifier: Apache-2.0
-
 from datetime import datetime
 from enum import Enum
 from typing import Union, List
