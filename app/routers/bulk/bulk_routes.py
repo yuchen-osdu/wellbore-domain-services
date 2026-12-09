@@ -289,7 +289,7 @@ async def complete_session(
     session_id: UUID,
     request: Request,
     ctx: Context = Depends(get_ctx),
-    update_request: UpdateSessionState = Body(..., examples=sessions_body_examples),
+    update_request: UpdateSessionState = Body(..., openapi_examples=sessions_body_examples),
     with_session: WithSessionStorages = Depends(get_session_dependencies),
     bulk_io: BulkIO = Depends(get_bulk_io),
     bulk_uri_access: BulkIdAccess = Depends(get_bulk_id_access),

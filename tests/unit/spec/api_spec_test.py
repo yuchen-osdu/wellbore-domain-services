@@ -83,3 +83,15 @@ async def test_api_spec_for_duplicates(openapi_json):
 @pytest.mark.anyio
 async def test_open_api_validity(openapi_json):
     validate(openapi_json)
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("entity", ["ppfgdataset", "wellboretrajectories", "welllogs", "wellpressuretestrawmeasurement"])
+@pytest.mark.parametrize(("method", "suffix"), [("post", ""), ("patch", "/{session_id}")])
+async def test_named_session_examples_are_media_type_examples(openapi_json, entity, method, suffix):
+    path = f"/ddms/v3/{entity}/{{record_id}}/sessions{suffix}"
+    media_type = openapi_json["paths"][path][method]["requestBody"]["content"]["application/json"]
+
+    assert isinstance(media_type.get("examples"), dict)
+    assert media_type["examples"]
+    assert not isinstance(media_type["schema"].get("examples"), dict)
