@@ -17,7 +17,7 @@ PY ?= uv run python
 
 .PHONY: help sync sync-prod lock lock-upgrade lock-upgrade-package \
 	regenerate-requirements gen-requirements verify-requirements \
-	test test-unit test-parallel test-serial lint run run-uvicorn \
+	test test-unit test-parallel test-serial lint type-check type-check-update-baseline run run-uvicorn \
 	docker-build docker-run
 
 help:
@@ -33,6 +33,8 @@ help:
 	@echo "  test-parallel            unit tests with pytest-xdist (-n auto)"
 	@echo "  test-serial              unit tests marked serial only"
 	@echo "  lint                     pylint app (override PY=python in CI)"
+	@echo "  type-check               ty check app, failing only on diagnostics not in scripts/ty-baseline.json"
+	@echo "  type-check-update-baseline  rewrite scripts/ty-baseline.json from the current diagnostics"
 	@echo "  run PORT=$(PORT)         python main.py --port PORT --dev_mode 1"
 	@echo "  run-uvicorn PORT=$(PORT) uvicorn app.wdms_app:wdms_app --port PORT"
 	@echo "  docker-build             build image (IMAGE_TAG, DOCKERFILE, EXTRA_TAGS, DOCKER_BUILD_ARGS)"
@@ -95,6 +97,14 @@ test-serial:
 
 lint:
 	$(PY) -m pylint app
+
+# scripts/ty-baseline.json lists the known diagnostics (keyed by file, rule and column, not line),
+# so only new ones fail. Update it after fixing diagnostics, never to hide new ones.
+type-check:
+	$(PY) -m ty check app --baseline scripts/ty-baseline.json
+
+type-check-update-baseline:
+	$(PY) -m ty check app --baseline scripts/ty-baseline.json --update-baseline
 
 # --- Run locally ---
 
