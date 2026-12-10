@@ -107,6 +107,21 @@ pylint:
   script:
     - make lint PY=python
 
+type-check:
+  tags: ["osdu-small"]
+  extends:
+    - .python
+    - .skipForTriggeringMergeRequests
+  stage: build
+  script:
+    # Only diagnostics that are not in scripts/ty-baseline.json fail the job (see `make type-check`).
+    # Write a GitLab Code Quality report; on failure, also print the diagnostics readably.
+    - ty check app --baseline scripts/ty-baseline.json --output-format gitlab > gl-code-quality-ty.json || { ty check app --baseline scripts/ty-baseline.json --output-format concise; exit 1; }
+  artifacts:
+    when: always
+    reports:
+      codequality: gl-code-quality-ty.json
+
 containerize:
   extends: .skipForTriggeringMergeRequests
   stage: containerize

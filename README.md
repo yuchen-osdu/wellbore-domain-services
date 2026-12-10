@@ -96,6 +96,8 @@ Targets that change `uv.lock` (`make lock`, `make lock-upgrade`,
 | `make test` | unit tests with coverage (`PY=python`, `PYTEST_ARGS=`, `WITH_COVERAGE=0` for CI) |
 | `make test-parallel` / `make test-serial` | xdist / serial-marked tests |
 | `make lint` | `pylint app` (`PY=python` in CI) |
+| `make type-check` | `ty check app` against `scripts/ty-baseline.json`: fails only on new diagnostics |
+| `make type-check-update-baseline` | rewrite `scripts/ty-baseline.json`, e.g. after fixing diagnostics |
 | `make run` / `make run-uvicorn` | local server (`PORT=`, default 8080) |
 | `make docker-build` / `make docker-run` | build / run image (`IMAGE_TAG=`, `DOCKERFILE=`, `DOCKER_BUILD_ARGS=`, `PORT=`) |
 

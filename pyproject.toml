@@ -86,6 +86,7 @@ dev = [
     "pyjwt",
     "deepdiff",
     "pylint>=4.0.9",
+    "ty~=1.3.0",  # type checking (pinned to minor: new minors can add diagnostics)
     "uvicorn",
     "allure-pytest>=2.13.0",
     "allure-python-commons>=2.13.0",
@@ -102,6 +103,13 @@ index-strategy = "unsafe-best-match"
 
 [[tool.uv.index]]
 url = "https://community.opengroup.org/api/v4/projects/465/packages/pypi/simple/"
+
+[tool.ty.src]
+include = ["app"]
+
+[tool.ty.analysis]
+# pyarrow.lib is a C extension module without type stubs.
+allowed-unresolved-imports = ["pyarrow.lib"]
 
 [tool.pylint.main]
 # Historical app score is about 9. The job fails below this, not at a perfect 10.
