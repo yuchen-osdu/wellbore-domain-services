@@ -156,6 +156,9 @@ async def post_chunk_data(record_id: str,
                           bulk_io: BulkIO = Depends(get_bulk_io),
                           df_validation_func: DataFrameValidationFunc = Depends(get_df_validation_func),
                           ) -> DataframeBasicDescribe:
+    record = await fetch_record(get_ctx(), record_id)
+    DMSV3RouterUtils.raise_if_not_osdu_right_entity_kind(record, request.state)
+
     # fetch the session
     i_session = await with_session.get_session(record_id, session_id)
     if i_session.session.state != SessionState.Open:
@@ -224,7 +227,7 @@ async def get_data_version(
     try:
         bulk_uri = bulk_uri_access.get_bulk_uri(record=record)
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                             detail='Record contains an invalid bulk URI')
 
     try:
@@ -286,7 +289,7 @@ async def complete_session(
     session_id: UUID,
     request: Request,
     ctx: Context = Depends(get_ctx),
-    update_request: UpdateSessionState = Body(..., examples=sessions_body_examples),
+    update_request: UpdateSessionState = Body(..., openapi_examples=sessions_body_examples),
     with_session: WithSessionStorages = Depends(get_session_dependencies),
     bulk_io: BulkIO = Depends(get_bulk_io),
     bulk_uri_access: BulkIdAccess = Depends(get_bulk_id_access),
@@ -313,7 +316,7 @@ async def complete_session(
                     try:
                         previous_bulk_uri = bulk_uri_access.get_bulk_uri(record)
                     except ValueError:
-                        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                                             detail=f'Record with version {i_session.session.fromVersion} from which '
                                                    f'update contains an invalid bulk URI')
 
@@ -351,6 +354,8 @@ async def complete_session(
 
         # --------  SESSION ABANDON SEQUENCE ----------------------
         if update_request.state == UpdateSessionStateValue.Abandon:
+            record = await fetch_record(ctx, record_id)
+            DMSV3RouterUtils.raise_if_not_osdu_right_entity_kind(record, request.state)
             async with sessions_storage.initiate_abandon(tenant, record_id, session_id) as abandon_guard:
                 # get the session if some information is needed
                 i_session: SessionInternal = abandon_guard.session

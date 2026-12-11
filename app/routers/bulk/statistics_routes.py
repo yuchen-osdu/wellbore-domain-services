@@ -175,7 +175,7 @@ async def get_bulk_statistics_version(
     try:
         bulk_uri = bulk_uri_access.get_bulk_uri(record=record)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                             detail='Record contains an invalid bulk URI') from e
     if not bulk_uri.is_valid():
         raise BulkRecordNotFound(record_id=record.id).raise_as_http()
@@ -227,10 +227,10 @@ async def compute_bulk_statistics(
     try:
         bulk_uri = bulk_uri_access.get_bulk_uri(record=record)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                             detail='Record contains an invalid bulk URI') from e
     if not bulk_uri.is_valid():
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                             detail='Record contains an invalid bulk URI')
 
     try:

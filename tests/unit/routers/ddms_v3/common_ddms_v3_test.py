@@ -107,7 +107,7 @@ async def test_validation_error_message(test_app_with_mocked_core_service, base_
     )
 
     # then error contains json path location of the invalid field
-    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert "data.TechnicalAssuranceTypeID" in response.json()["errors"]
 
 
@@ -312,7 +312,7 @@ async def test_restricted_record_id(
     response = await test_app_with_mocked_core_service.post(f"{base_url}", json=[record_to_test])
 
     validation_test_restricted_record_id(record_id, record_id_to_test, response,
-                                         status.HTTP_200_OK, status.HTTP_422_UNPROCESSABLE_ENTITY)
+                                         status.HTTP_200_OK, status.HTTP_422_UNPROCESSABLE_CONTENT)
 
     if base_url == "/ddms/v3/welllogs" or base_url == "/ddms/v3/wellboretrajectories":
         # Session
@@ -329,7 +329,7 @@ async def test_restricted_record_id(
             headers={"Content-Type": "application/json"},
         )
         validation_test_restricted_record_id(record_id, record_id_to_test, response,
-                                             status.HTTP_200_OK, status.HTTP_404_NOT_FOUND)
+                                             status.HTTP_200_OK, status.HTTP_400_BAD_REQUEST)
 
         response = await test_app_with_mocked_core_service.get(f"{base_url}/{record_id_to_test}/sessions")
         validation_test_restricted_record_id(record_id, record_id_to_test, response,

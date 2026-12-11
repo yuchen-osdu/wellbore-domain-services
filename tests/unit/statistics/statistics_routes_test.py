@@ -39,7 +39,7 @@ async def post_record_data(client: AsyncClient, partition_header: dict, record_i
 
     data_to_send = data_df.to_parquet(engine='pyarrow')
 
-    write_response = await client.post(f'{chunking_url}/{record_id}/data', data=data_to_send, headers=headers)
+    write_response = await client.post(f'{chunking_url}/{record_id}/data', content=data_to_send, headers=headers)
     assert write_response.status_code == 200
     return write_response
 
@@ -126,7 +126,7 @@ async def test_with_bulk_no_stats(testing_app_local_chunking_no_consistency, loc
     assert valid_record_with_bulk_response.content == b'{"errorType":"DATA_NOT_FOUND","message":"Statistics do not exist"}'
 
 
-@pytest.mark.skip
+@pytest.mark.skip(reason="Stats worker (worker_host / BulkIOWdmsWorker) path; skipped since the bulk io backend refactor (af781560), needs rework")
 @pytest.mark.anyio
 async def test_get_stats_with_worker(testing_app_local_chunking_no_consistency):
 
@@ -154,7 +154,7 @@ async def test_get_stats_with_worker(testing_app_local_chunking_no_consistency):
         assert _args[0].startswith(f"worker_host/data/{valid_record_id}/")
 
 
-@pytest.mark.skip
+@pytest.mark.skip(reason="Stats worker (worker_host / BulkIOWdmsWorker) path; skipped since the bulk io backend refactor (af781560), needs rework")
 @pytest.mark.anyio
 async def test_post_stats_with_worker(testing_app_local_chunking_no_consistency):
 
@@ -193,7 +193,7 @@ def _prepare_mock():
     return async_mock
 
 
-@pytest.mark.skip
+@pytest.mark.skip(reason="Stats worker (worker_host / BulkIOWdmsWorker) path; skipped since the bulk io backend refactor (af781560), needs rework")
 @pytest.mark.anyio
 async def test_verify_stats_headers():
 

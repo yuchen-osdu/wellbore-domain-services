@@ -13,7 +13,7 @@
 # limitations under the License.
 
 from fastapi import status, HTTPException
-from pyarrow.lib import ArrowException, ArrowInvalid
+from pyarrow.lib import ArrowException, ArrowInvalid  # pylint: disable=no-name-in-module
 from functools import wraps
 
 from app.helper.logger import get_logger
@@ -61,7 +61,7 @@ class BulkCurvesNotFound (BulkError):
 
 
 class BulkNotProcessable(BulkError):
-    http_status = status.HTTP_422_UNPROCESSABLE_ENTITY
+    http_status = status.HTTP_422_UNPROCESSABLE_CONTENT
 
     def __init__(self, bulk_id=None, message=None):
         ex_message = 'bulk '
