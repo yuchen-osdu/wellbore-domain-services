@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Full unit test run on the commits being pushed, with CI's options (~2 min per distinct commit).
+# Branch deletions and tags are skipped. Never bypass with --no-verify.
+set -euo pipefail
+. "$(dirname "$0")/_common.sh"
+
+PY="$(find_python)" || die "pre-push: no .venv found (run 'uv sync --extra dev', or set WDMS_VENV)"
+
+# Keep in sync with PYTEST_OPTIONS in .gitlab-ci.yml.
+PYTEST_OPTIONS="--ignore=tests/unit/model/model_curated_test.py --strict-markers"
+ZERO=0000000000000000000000000000000000000000
+
+# git feeds "<local ref> <local sha> <remote ref> <remote sha>" per pushed ref on stdin.
+shas=""; saw_input=0
+if [ ! -t 0 ]; then
+  while read -r local_ref local_sha _ _; do
+    saw_input=1
+    [ "$local_sha" = "$ZERO" ] && continue            # deleting a remote branch
+    case "$local_ref" in refs/heads/*) ;; *) continue ;; esac
+    case " $shas " in *" $local_sha "*) ;; *) shas="$shas $local_sha" ;; esac
+  done
+fi
+[ "$saw_input" -eq 1 ] || shas="$(git rev-parse HEAD)"   # run by hand: test HEAD
+[ -n "$shas" ] || { echo "pre-push: nothing to test"; exit 0; }
+
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+for sha in $shas; do
+  step "Unit tests on $(git rev-parse --short "$sha") (CI job compile-and-unit-test)"
+  tree="$tmp/$sha"; mkdir -p "$tree"
+  git archive "$sha" | tar -x -C "$tree"
+  # shellcheck disable=SC2086
+  ( cd "$tree" && "$PY" -m pytest -q -p no:cacheprovider $PYTEST_OPTIONS tests/unit ) \
+    || die "
+pre-push failed: unit tests on $(git rev-parse --short "$sha")"
+done
+printf '\n\033[32mpre-push passed\033[0m\n'

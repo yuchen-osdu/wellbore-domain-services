@@ -286,6 +286,59 @@ That is, a test that depends on the state left by the execution of another test 
 than the sequential execution of tests in a random order.
 In the case of execution of subset of tests, the speed gain can be lower than the overhead.
 
+## Code structure rules (import contracts)
+
+The intended layering of `app/` is written down as import contracts in [`.importlinter`](.importlinter)
+and checked by [import-linter](https://import-linter.readthedocs.io/):
+
+- only the app factory (`wdms_app`, `lifespan`, `middleware`) imports the HTTP layer `app.routers`
+- feature routers (`bulk`, `ddms_v3`, `delete`, `sessions`, ...) do not import each other
+- shared router code (`common_parameters`, `dependency`, `record_utils`) does not import feature routers
+- `app.model` does not import persistence, consistency or clients
+- there are no import cycles between sibling packages.
+
+Run the check locally (import-linter is a dev dependency, installed by `uv sync --extra dev`):
+
+```bash
+lint-imports
+```
+
+The CI job `import-contracts` runs the same check and blocks the pipeline when a contract is broken.
+The CI job `pylint` blocks the pipeline when the score drops below its floor (`--fail-under` in `.gitlab-ci.yml`).
+
+**When `import-contracts` fails**, the output names the contract and the import line that breaks it:
+
+- Fix the import. Usually the code you need lives in the wrong place: move it to a lower layer or to the
+  shared router code, rather than importing across features.
+- Do not add an entry to `ignore_imports`. Those entries are the existing violations, kept as a backlog,
+  and the list should only shrink. Remove an entry in the same change that fixes it, and lower
+  `KNOWN_VIOLATIONS` in `tests/unit/structure/import_contracts_test.py` to match; that test fails otherwise.
+
+**When you add a package or module directly under `app/` or `app/routers/`**, add it to the contract that
+fits it in `.importlinter`. The unit test `tests/unit/structure/import_contracts_test.py` fails until you do.
+
+The reasoning, the layering diagram and the refactoring backlog are in [`AGENTS.md`](AGENTS.md). It is
+written as a brief for coding agents, but the rules apply to everyone.
+
+### Optional git hooks
+
+The repository ships hooks that run CI's checks before you commit and push. They are optional, because CI
+enforces the same rules. Enable them once per clone:
+
+```bash
+git config core.hooksPath scripts/git-hooks
+```
+
+| Hook | Runs | Time |
+|---|---|---|
+| `pre-commit` | import contracts, `pylint app` (score must not drop), the OpenAPI spec test, and the `uv.lock` / `requirements*.txt` sync check when dependency files are staged | ~20 s |
+| `pre-push` | the full unit test suite, with CI's options | ~1-2 min |
+
+The hooks check the staged content and the commits being pushed, not your working tree, so unstaged edits
+do not affect the result. They need a `.venv` created with `uv sync --extra dev` (in a `git worktree`, the
+main checkout's `.venv` is used; set `WDMS_VENV` to point at another one). Disable them again with
+`git config --unset core.hooksPath`.
+
 ## Integration Tests
 
 This example runs basic tests using the local filesystem for blob storage and storage service. There's no search or entilements service, everything runs locally.  
