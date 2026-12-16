@@ -31,7 +31,7 @@ from app.routers.common_parameters import (REQUEST_DATA_BODY_SCHEMA,
                                            BULK_READ_NOTE,
                                            BULK_WRITE_NOTE)
 
-from app.routers.bulk.bulk_routes_dependencies import get_bulk_id_access, BulkIdAccess, get_data_parameters
+from app.routers.dependency.bulk_dependencies import get_bulk_id_access, BulkIdAccess, get_data_parameters
 from app.routers.bulk.utils import get_df_validation_func, set_bulk_field_and_send_record, get_data_consistency_checks
 
 # imports for session manipulation
@@ -64,7 +64,7 @@ from app.bulk_persistence import (DataFrameValidationFunc,
 from ..record_utils import fetch_record
 from ..dependency import FetchRecordPartialDependency, FetchRecordDependency, GetRecordFunction
 from ..common_parameters import sessions_body_examples, successful_get_bulk_data_responses_examples
-from .bulk_routes_dependencies import BulkIO, get_bulk_io
+from app.routers.dependency.bulk_dependencies import BulkIO, get_bulk_io
 from app.bulk_persistence.constants import READ_MAX_COLUMNS_COUNT
 from app.helper.logger import get_logger
 

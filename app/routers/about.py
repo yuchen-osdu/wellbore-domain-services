@@ -18,7 +18,7 @@ from app import __version__, __app_name__, __build_number__, __release__
 from app.conf import Config
 from app.auth.auth import require_opendes_authorized_user
 from app.routers.common_parameters import response_401, response_403
-from app.routers.bulk.bulk_routes_dependencies import BulkIO, get_bulk_io
+from app.routers.dependency.bulk_dependencies import BulkIO, get_bulk_io
 
 router = APIRouter()
 info_router = APIRouter()

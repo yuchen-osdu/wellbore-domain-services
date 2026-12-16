@@ -13,7 +13,7 @@ CONTRACTS_PATH = ".importlinter"
 
 # Number of `ignore_imports` entries in .importlinter: the known violations still to be fixed.
 # This number only goes down. Lower it in the same change that removes entries; never raise it.
-KNOWN_VIOLATIONS = 25
+KNOWN_VIOLATIONS = 19
 
 # Modules allowed to import the HTTP layer; deliberately not constrained by a contract.
 APP_FACTORY_MODULES = {"app.wdms_app", "app.lifespan", "app.middleware"}
