@@ -94,7 +94,7 @@ Each item removes the `.importlinter` ignore lines listed with it. Do them rough
 
 | # | Problem | Fix | Ignores removed |
 |---|---|---|---|
-| S1 | `routers/bulk/bulk_routes_dependencies.py` (`BulkIdAccess`, `get_bulk_io`, `get_data_parameters`…) is used by `ddms_v3` (4 modules), `delete` and `about`. | Move to `app/routers/dependency/` (shared router code); re-export from the old path. | 6 |
+| ~~S1~~ | **Done:** moved to `app/routers/dependency/bulk_dependencies.py`; the old path re-exports it. | — | 6 |
 | S2 | `routers/ddms_v3/ddms_v3_utils.py` (`DMSV3RouterUtils`, `get_api_config`) is used by `bulk_routes` and `sessions`. | Move to `app/routers/dependency/` or `record_utils`; re-export. | 2 + 2 cycle cuts |
 | S3 | `bulk` ↔ `sessions` cycle: `bulk_routes` imports `sessions`, `sessions` imports `bulk.utils.get_data_consistency_checks`. | Move the shared session/consistency helpers out of both feature packages. | 2 + 1 cycle cut |
 | S4 | `routers/delete/delete_bulk_data.py` holds record-deletion logic called by 3 `ddms_v3` routers. | Move the logic below the HTTP layer (propose the location in the change, e.g. `app/bulk_persistence`), keep the route in `delete`. | 3 |
@@ -103,6 +103,7 @@ Each item removes the `.importlinter` ignore lines listed with it. Do them rough
 | S7 | `app/model/api_configuration.py` wires consistency checks into the model. | Move the wiring into `app.consistency` or a config module; the model keeps only data. | 4 |
 | S8 | `app.context` → `app.injector.app_injector`, and `app.injector.main_injector` → `app.bulk_persistence` close a package cycle. | Analyse first, then propose; injector changes affect every provider. | 2 |
 | S9 | `app/routers/search/search_wrapper.py` has no `__init__.py` and is imported nowhere. | Confirm it's dead (including `wdms_client/` and the worker repo), then delete it. | — |
+| S10 | Re-export shim `app/routers/bulk/bulk_routes_dependencies.py` remains after S1. Nothing in this repo, `wdms_client/` or the worker imports it. | Delete the shim and its test one release after the move merged. | — |
 
 ## 2. Correctness
 

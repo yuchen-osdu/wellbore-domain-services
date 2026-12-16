@@ -23,7 +23,7 @@ from unittest.mock import Mock
 from app.bulk_persistence import BulkIOWdmsWorker
 from app.bulk_persistence.errors import BulkWorkerError
 
-from app.routers.bulk.bulk_routes_dependencies import get_bulk_id_access
+from app.routers.dependency.bulk_dependencies import get_bulk_id_access
 
 pytestmark = [pytest.mark.statistics]
 

@@ -12,7 +12,7 @@ from app.clients.storage_service_client import get_storage_record_service
 from app.context import Context, get_ctx
 from app.model.api_configuration import APIConfiguration
 from app.model.osdu_record_id import split_record_id_version
-from app.routers.bulk.bulk_routes_dependencies import BulkIdAccess, get_bulk_id_access
+from app.routers.dependency.bulk_dependencies import BulkIdAccess, get_bulk_id_access
 from app.routers.ddms_v3.ddms_v3_utils import get_api_config, DMSV3RouterUtils
 from app.routers.common_parameters import BULK_URI_RULES, REQUIRED_ROLES_WRITE
 from app.routers.delete.delete_bulk_data import delete_record

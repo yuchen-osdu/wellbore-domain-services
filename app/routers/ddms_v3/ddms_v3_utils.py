@@ -7,7 +7,7 @@ from odes_storage.models import Record
 from starlette import status
 
 from app.model.entity_utils import get_kind_meta
-from app.routers.bulk.bulk_routes_dependencies import BulkIdAccess
+from app.routers.dependency.bulk_dependencies import BulkIdAccess
 from app.routers.record_utils import fetch_record
 from app.context import Context, get_ctx
 

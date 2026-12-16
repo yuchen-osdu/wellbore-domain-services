@@ -761,32 +761,6 @@
         "lineCount": 1
       }
     ],
-    "app/routers/bulk/bulk_routes_dependencies.py": [
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 30,
-        "endColumn": 38,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 16,
-        "endColumn": 40,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 16,
-        "endColumn": 45,
-        "lineCount": 1
-      },
-      {
-        "rule": "missing-union-attribute",
-        "startColumn": 17,
-        "endColumn": 43,
-        "lineCount": 1
-      }
-    ],
     "app/routers/bulk/statistics_routes.py": [
       {
         "rule": "invalid-argument-type",
@@ -1342,6 +1316,32 @@
         "rule": "missing-union-attribute",
         "startColumn": 46,
         "endColumn": 66,
+        "lineCount": 1
+      }
+    ],
+    "app/routers/dependency/bulk_dependencies.py": [
+      {
+        "rule": "invalid-argument-type",
+        "startColumn": 30,
+        "endColumn": 38,
+        "lineCount": 1
+      },
+      {
+        "rule": "invalid-argument-type",
+        "startColumn": 16,
+        "endColumn": 40,
+        "lineCount": 1
+      },
+      {
+        "rule": "invalid-argument-type",
+        "startColumn": 16,
+        "endColumn": 45,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-union-attribute",
+        "startColumn": 17,
+        "endColumn": 43,
         "lineCount": 1
       }
     ],

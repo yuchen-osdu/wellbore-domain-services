@@ -20,7 +20,7 @@ from starlette.responses import JSONResponse
 from odes_storage.models import Record
 
 from app.routers.record_utils import fetch_record_dependency, fetch_latest_version_record_dependency
-from app.routers.bulk.bulk_routes_dependencies import get_bulk_id_access, BulkIdAccess, get_bulk_io
+from app.routers.dependency.bulk_dependencies import get_bulk_id_access, BulkIdAccess, get_bulk_io
 
 from app.bulk_persistence.statistics_models import BulkDataStatisticsResponse
 from app.bulk_persistence import statistics_exceptions

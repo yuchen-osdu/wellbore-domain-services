@@ -52,13 +52,6 @@ modules =
     app.routers.sessions
 # app/routers/search has no __init__.py, so it is not part of the package graph.
 ignore_imports =
-    # BulkIdAccess and the bulk dependencies are shared by many routers; move them out of routers.bulk.
-    app.routers.about -> app.routers.bulk.bulk_routes_dependencies
-    app.routers.ddms_v3.ddms_v3_utils -> app.routers.bulk.bulk_routes_dependencies
-    app.routers.ddms_v3.generic_ddms_v3 -> app.routers.bulk.bulk_routes_dependencies
-    app.routers.ddms_v3.wellbore_trajectory_ddms_v3 -> app.routers.bulk.bulk_routes_dependencies
-    app.routers.ddms_v3.welllog_ddms_v3 -> app.routers.bulk.bulk_routes_dependencies
-    app.routers.delete.delete_bulk_data -> app.routers.bulk.bulk_routes_dependencies
     # DMSV3RouterUtils / get_api_config are used outside ddms_v3.
     app.routers.bulk.bulk_routes -> app.routers.ddms_v3.ddms_v3_utils
     app.routers.sessions -> app.routers.ddms_v3.ddms_v3_utils
