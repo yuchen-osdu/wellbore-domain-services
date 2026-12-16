@@ -103,9 +103,21 @@ pylint:
     - .python
     - .skipForTriggeringMergeRequests
   stage: build
-  allow_failure: true
   script:
-    - make lint PY=python
+    # Blocking score floor. Keep in sync with PYLINT_FAIL_UNDER in scripts/git-hooks/pre-commit;
+    # raise both when the score improves, never lower them.
+    - pylint app --fail-under=9.01
+
+# Structural gate: the import contracts in .importlinter (see AGENTS.md).
+# import-linter is a dev dependency, installed from requirements_dev.txt by the .python template.
+import-contracts:
+  tags: ["osdu-small"]
+  extends:
+    - .python
+    - .skipForTriggeringMergeRequests
+  stage: build
+  script:
+    - lint-imports
 
 type-check:
   tags: ["osdu-small"]

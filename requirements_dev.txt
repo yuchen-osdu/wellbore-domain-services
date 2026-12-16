@@ -110,6 +110,7 @@ charset-normalizer==3.4.7
     # via requests
 click==8.4.1
     # via
+    #   import-linter
     #   pip-tools
     #   uvicorn
     #   wellbore-domain-services
@@ -199,6 +200,8 @@ googleapis-common-protos==1.75.0
     #   grpcio-status
     #   opentelemetry-exporter-otlp-proto-grpc
     #   opentelemetry-exporter-otlp-proto-http
+grimp==3.19
+    # via import-linter
 grpc-google-iam-v1==0.14.4
     # via google-cloud-storage-control
 grpcio==1.81.1
@@ -236,6 +239,8 @@ idna==3.18
     #   httpx
     #   requests
     #   yarl
+import-linter==2.16
+    # via wellbore-domain-services
 iniconfig==2.3.0
     # via pytest
 isodate==0.7.2
@@ -268,8 +273,12 @@ jsonschema-specifications==2025.9.1
     #   openapi-schema-validator
 lazy-object-proxy==1.12.0
     # via openapi-spec-validator
+markdown-it-py==4.3.0
+    # via rich
 mccabe==0.7.0
     # via pylint
+mdurl==0.1.2
+    # via markdown-it-py
 msal==1.37.0
     # via
     #   azure-identity
@@ -471,7 +480,9 @@ pydantic-settings==2.14.2
     #   openapi-schema-validator
     #   openapi-spec-validator
 pygments==2.20.0
-    # via pytest
+    # via
+    #   pytest
+    #   rich
 pyjwt==2.15.1
     # via
     #   msal
@@ -552,6 +563,8 @@ requests-oauthlib==2.0.0
     #   msrest
 rfc3339-validator==0.1.4
     # via openapi-schema-validator
+rich==15.0.0
+    # via import-linter
 rpds-py==2026.5.1
     # via
     #   jsonschema
