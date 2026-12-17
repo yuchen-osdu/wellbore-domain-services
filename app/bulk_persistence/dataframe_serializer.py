@@ -14,7 +14,7 @@
 
 import asyncio
 from functools import partial
-from io import BytesIO
+from io import BytesIO, StringIO
 from typing import Union, Optional, List, Dict
 
 import numpy as np
@@ -116,6 +116,9 @@ class DataframeSerializerSync:
             data = BytesIO(data)
 
         orient = JSONOrient.get(orient)
+
+        if isinstance(data, str):
+            data = StringIO(data)
 
         df = pd.read_json(
             path_or_buf=data, orient=orient.value, convert_axes=False

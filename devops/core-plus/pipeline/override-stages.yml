@@ -28,7 +28,7 @@ cimpl-containerize-gitlab:
 # osdu-main jobs
 
 cimpl-dev-acceptance-test-python:
-  image: python:3.13
+  image: python:3.15
   variables:
     CIMPL_WELLBORE_BASE_URL: https://$CIMPL_DOMAIN/api/os-wellbore-ddms
   artifacts:
@@ -38,7 +38,7 @@ cimpl-dev-acceptance-test-python:
       - '**/allure-results/'
 
 cimpl-dev-backup-acceptance-test-python:
-  image: python:3.13
+  image: python:3.15
   variables:
     CIMPL_WELLBORE_BASE_URL: https://$CIMPL_DOMAIN/api/os-wellbore-ddms
   artifacts:
@@ -48,7 +48,7 @@ cimpl-dev-backup-acceptance-test-python:
       - '**/allure-results/'
 
 cimpl-prod-acceptance-test-python:
-  image: python:3.13
+  image: python:3.15
   variables:
     CIMPL_WELLBORE_BASE_URL: https://$CIMPL_DOMAIN/api/os-wellbore-ddms
   artifacts:

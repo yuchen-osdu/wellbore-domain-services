@@ -6,8 +6,8 @@ ENV PYTHONUNBUFFERED=1
 ENV PATH="/wdms/venv/bin:$PATH"
 
 WORKDIR /wdms
-ARG version=3.13
-RUN apk add python-${version} py${version}-pip --no-cache
+ARG version=3.15
+RUN apk add python-${version} py${version}-pip python-${version}-dev build-base libffi-dev --no-cache
 
 RUN python3 -m venv /wdms/venv
 
@@ -36,7 +36,7 @@ ENV OS_WELLBORE_DDMS_BUILD_DETAILS=build_date=$build_date;build_number=$build_nu
 ARG commit_message
 ENV OS_WELLBORE_DDMS_COMMIT_MESSAGE="$commit_message"
 
-ARG version=3.13
+ARG version=3.15
 RUN apk add python-${version} --no-cache
 
 COPY /app ./app
