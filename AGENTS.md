@@ -62,7 +62,7 @@ a check is wrong, stop and report it instead of working around it.
 ```
 app.wdms_app, app.lifespan, app.middleware        app factory and HTTP plumbing
 app.routers.<feature>                              HTTP layer: one package per feature, no cross-feature imports
-app.routers.{common_parameters,record_utils,dependency}   the only router code shared between features
+app.routers.{common_parameters,record_utils,record_validation,dependency}   the only router code shared between features
 app.bulk_persistence, app.clients, app.consistency, app.auth, app.tenant   domain and infrastructure
 app.model, app.conf, app.helper, app.utils         leaves: depend on nothing above them
 ```
@@ -77,7 +77,7 @@ lint-imports   # import-linter is a dev dependency (uv sync --extra dev)
 |---|---|
 | `only-app-factory-uses-routers` | Nothing below the HTTP layer imports `app.routers` or `app.wdms_app`. |
 | `feature-routers-independent` | `about`, `bulk`, `ddms_v3`, `delete`, `log_recognition`, `probes`, `schemas`, `sessions` don't import each other. |
-| `shared-router-code-is-below-features` | `common_parameters`, `dependency`, `record_utils` don't import any feature router. Moving code into a shared module is only a fix if it stops depending on features. |
+| `shared-router-code-is-below-features` | `common_parameters`, `dependency`, `record_utils`, `record_validation` don't import any feature router. Moving code into a shared module is only a fix if it stops depending on features. |
 | `model-is-a-leaf` | `app.model` doesn't import persistence, consistency, clients, injector or context. |
 | `no-cycles-between-packages` | No import cycles between sibling packages, in `app` and in `app.routers`. |
 
@@ -95,7 +95,7 @@ Each item removes the `.importlinter` ignore lines listed with it. Do them rough
 | # | Problem | Fix | Ignores removed |
 |---|---|---|---|
 | ~~S1~~ | **Done:** moved to `app/routers/dependency/bulk_dependencies.py`; the old path re-exports it. | — | 6 |
-| S2 | `routers/ddms_v3/ddms_v3_utils.py` (`DMSV3RouterUtils`, `get_api_config`) is used by `bulk_routes` and `sessions`. | Move to `app/routers/dependency/` or `record_utils`; re-export. | 2 + 2 cycle cuts |
+| ~~S2~~ | **Done:** `DMSV3RouterUtils` moved to `app/routers/record_validation.py`; `get_api_config` (used only by `ddms_v3`) stays in `ddms_v3_utils`, which re-exports the moved names. | — | 2 + 2 cycle cuts |
 | S3 | `bulk` ↔ `sessions` cycle: `bulk_routes` imports `sessions`, `sessions` imports `bulk.utils.get_data_consistency_checks`. | Move the shared session/consistency helpers out of both feature packages. | 2 + 1 cycle cut |
 | S4 | `routers/delete/delete_bulk_data.py` holds record-deletion logic called by 3 `ddms_v3` routers. | Move the logic below the HTTP layer (propose the location in the change, e.g. `app/bulk_persistence`), keep the route in `delete`. | 3 |
 | S5 | `app/errors/exception_handlers.py` imports `BulkStatisticsHTTPException` and its handler from `routers/bulk/statistics_routes.py`. | Move the exception and handler into `app/errors`; re-export. | 1 |
@@ -103,7 +103,7 @@ Each item removes the `.importlinter` ignore lines listed with it. Do them rough
 | S7 | `app/model/api_configuration.py` wires consistency checks into the model. | Move the wiring into `app.consistency` or a config module; the model keeps only data. | 4 |
 | S8 | `app.context` → `app.injector.app_injector`, and `app.injector.main_injector` → `app.bulk_persistence` close a package cycle. | Analyse first, then propose; injector changes affect every provider. | 2 |
 | S9 | `app/routers/search/search_wrapper.py` has no `__init__.py` and is imported nowhere. | Confirm it's dead (including `wdms_client/` and the worker repo), then delete it. | — |
-| S10 | Re-export shim `app/routers/bulk/bulk_routes_dependencies.py` remains after S1. Nothing in this repo, `wdms_client/` or the worker imports it. | Delete the shim and its test one release after the move merged. | — |
+| S10 | Re-export shims left behind by moves: `app/routers/bulk/bulk_routes_dependencies.py` (S1) and the `DMSV3RouterUtils` / `entity_names` re-export in `app/routers/ddms_v3/ddms_v3_utils.py` (S2). Nothing in this repo, `wdms_client/` or the worker imports them. | Delete each shim and its test one release after the move merged; add new shims to this row. | — |
 
 ## 2. Correctness
 
@@ -119,7 +119,8 @@ Things that misbehave at runtime. One issue per change, each with a test that sh
 
 Functions too large to reason about, measured as cognitive complexity (any complexity tool will do). The worst are in
 `app/wdms_app.py`, `app/conf.py`, `app/bulk_persistence/` (consistency checks, sessions storage, dataframe columns),
-`app/clients/storage_service_blob_storage.py` and `app/routers/bulk/bulk_routes.py`. Several overlap with S1–S4: do
+`app/clients/storage_service_blob_storage.py`, `app/routers/bulk/bulk_routes.py` and
+`app/routers/record_validation.py`. Several overlap with S1–S4: do
 the move first, then simplify. Where coverage is thin, add tests first.
 
 Extract well-named helpers within the module; don't restructure across modules in the same change.

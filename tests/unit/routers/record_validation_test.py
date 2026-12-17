@@ -4,7 +4,7 @@ import pytest
 from fastapi import HTTPException
 
 from app.model.entity_utils import Entity
-from app.routers.ddms_v3.ddms_v3_utils import DMSV3RouterUtils
+from app.routers.record_validation import DMSV3RouterUtils
 
 
 def _record(kind: str):

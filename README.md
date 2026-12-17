@@ -293,7 +293,7 @@ and checked by [import-linter](https://import-linter.readthedocs.io/):
 
 - only the app factory (`wdms_app`, `lifespan`, `middleware`) imports the HTTP layer `app.routers`
 - feature routers (`bulk`, `ddms_v3`, `delete`, `sessions`, ...) do not import each other
-- shared router code (`common_parameters`, `dependency`, `record_utils`) does not import feature routers
+- shared router code (`common_parameters`, `dependency`, `record_utils`, `record_validation`) does not import feature routers
 - `app.model` does not import persistence, consistency or clients
 - there are no import cycles between sibling packages.
 
