@@ -39,7 +39,7 @@ ignore_imports =
     app.errors.exception_handlers -> app.routers.bulk.statistics_routes
 
 [importlinter:contract:feature-routers-independent]
-name = Feature routers do not import each other (share code via common_parameters, record_utils, dependency)
+name = Feature routers do not import each other (share code via common_parameters, record_utils, record_validation, dependency)
 type = independence
 modules =
     app.routers.about
@@ -52,9 +52,6 @@ modules =
     app.routers.sessions
 # app/routers/search has no __init__.py, so it is not part of the package graph.
 ignore_imports =
-    # DMSV3RouterUtils / get_api_config are used outside ddms_v3.
-    app.routers.bulk.bulk_routes -> app.routers.ddms_v3.ddms_v3_utils
-    app.routers.sessions -> app.routers.ddms_v3.ddms_v3_utils
     # Record deletion is domain logic called by several ddms_v3 routers.
     app.routers.ddms_v3.generic_ddms_v3 -> app.routers.delete.delete_bulk_data
     app.routers.ddms_v3.wellbore_trajectory_ddms_v3 -> app.routers.delete.delete_bulk_data
@@ -70,6 +67,7 @@ source_modules =
     app.routers.common_parameters
     app.routers.dependency
     app.routers.record_utils
+    app.routers.record_validation
 forbidden_modules =
     app.routers.about
     app.routers.bulk
@@ -110,6 +108,4 @@ ignore_imports =
     app.model.log_bulk -> app.bulk_persistence
     app.model.api_configuration -> app.consistency
     app.model.api_configuration -> app.consistency.wellpressuretestrawmeasurement_consistency
-    app.routers.bulk.bulk_routes -> app.routers.ddms_v3.ddms_v3_utils
     app.routers.sessions -> app.routers.bulk.utils
-    app.routers.sessions -> app.routers.ddms_v3.ddms_v3_utils
