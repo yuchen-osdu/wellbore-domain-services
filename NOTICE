@@ -69,7 +69,6 @@ The following software have components provided under the terms of this license:
 - structlog (from https://pypi.org/project/structlog/22.1.0/, https://pypi.org/project/structlog/24.1.0/)
 - tenacity (from <https://github.com/jd/tenacity>, https://github.com/jd/tenacity, https://pypi.org/project/tenacity/)
 - types-jsonschema (from https://github.com/python/typeshed, https://pypi.org/project/types-jsonschema/)
-- tzdata (from <https://github.com/python/tzdata>, https://github.com/python/tzdata)
 - yarl (from https://github.com/aio-libs/yarl, https://github.com/aio-libs/yarl/)
 
 ========================================================================
@@ -228,7 +227,6 @@ The following software have components provided under the terms of this license:
 - pydantic_core (from https://github.com/pydantic/pydantic, https://github.com/pydantic/pydantic-core)
 - python-rapidjson (from https://github.com/python-rapidjson/python-rapidjson)
 - python-ulid (from https://github.com/mdomke/python-ulid, https://pypi.org/project/python-ulid/, https://pypi.org/project/python-ulid/2.2.0/)
-- pytz (from <http://pythonhosted.org/pytz>, http://pythonhosted.org/pytz)
 - referencing (from https://pypi.org/project/referencing/, https://pypi.org/project/referencing/0.30.2/, https://pypi.org/project/referencing/0.31.1/)
 - rpds-py (from <https://pypi.org/project/rpds-py/0.10.6/>, https://pypi.org/project/rpds-py/0.10.6/)
 - setuptools (from https://pypi.org/project/setuptools/, https://pypi.org/project/setuptools/70.1.1/, https://pypi.org/project/setuptools/70.2.0/)
@@ -367,7 +365,6 @@ The following software have components provided under the terms of this license:
 
 - grpcio (from https://grpc.io)
 - pyarrow (from https://arrow.apache.org/, https://pypi.org/project/pyarrow/, https://pypi.org/project/pyarrow/17.0.0/)
-- pytz (from <http://pythonhosted.org/pytz>, http://pythonhosted.org/pytz)
 
 ========================================================================
 openssl-ssleay
@@ -384,5 +381,3 @@ The following software have components provided under the terms of this license:
 
 - numpy (from https://pypi.org/project/numpy/)
 - pyarrow (from https://arrow.apache.org/, https://pypi.org/project/pyarrow/, https://pypi.org/project/pyarrow/17.0.0/)
-- pytz (from <http://pythonhosted.org/pytz>, http://pythonhosted.org/pytz)
-- tzdata (from <https://github.com/python/tzdata>, https://github.com/python/tzdata)
