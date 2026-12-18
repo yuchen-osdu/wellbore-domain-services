@@ -293,22 +293,22 @@ class Context:
     def x_app_id(self) -> Optional[str]:
         return self._x_app_id
 
-    def __dict__(self):
+    def _log_dict(self):
         return {
             "tracer": self.tracer,
             "correlation_id": self.correlation_id,
             "request_id": self.request_id,
             "dev_mode": self.dev_mode,
             "partition_id": self.partition_id,
-            "app_key": self.app_key,
-            "api_key": self.api_key,
+            "app_key": "***" if self.app_key else None,
+            "api_key": "***" if self.api_key else None,
             "x_user_id": self.x_user_id,
             "x_collaboration": self.x_collaboration,
             "x_app_id": self.x_app_id,
         }
 
     def __repr__(self):
-        return json.dumps(self.__dict__())
+        return json.dumps(self._log_dict())
 
 
 def get_ctx() -> Context:

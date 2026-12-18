@@ -25,6 +25,7 @@ class SessionMeta(BaseModel):
     )
      
     @field_validator("meta", mode="before")
+    @classmethod
     def coerce_meta_values_to_str(cls, v):
         if v is None:
             return v

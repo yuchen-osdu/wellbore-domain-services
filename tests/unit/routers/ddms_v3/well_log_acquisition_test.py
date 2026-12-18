@@ -186,7 +186,7 @@ async def test_post_welllogacquisitionid_osdu_success(mocker, app_configurable_w
         storage_client_mock=mocked_storage_client
     )
 
-    response = await client.post(url="/ddms/v3/welllogacquisition", data=record_data, headers={"content-type": "application/json"})
+    response = await client.post(url="/ddms/v3/welllogacquisition", content=record_data, headers={"content-type": "application/json"})
 
     assert response.status_code == 200
     mocked_storage_client.create_or_update_records.assert_called_once()
@@ -209,7 +209,7 @@ async def test_post_welllogacquisitionid_osdu_bad_request_on_validation_error(mo
         storage_client_mock=mocked_storage_client
     )
 
-    response = await client.post(url="/ddms/v3/welllogacquisition", data=record_data, headers={"content-type": "application/json"})
+    response = await client.post(url="/ddms/v3/welllogacquisition", content=record_data, headers={"content-type": "application/json"})
 
     assert response.status_code == 422
     mocked_storage_client.create_or_update_records.assert_not_called()

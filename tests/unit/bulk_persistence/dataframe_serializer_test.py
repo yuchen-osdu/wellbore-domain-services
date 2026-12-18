@@ -240,5 +240,7 @@ def test_case_json_no_datetime_convert(orient):
     actual_df = DataframeSerializerSync.read_json(json_content, orient=orient)
 
     # THEN index are both string no convert to date time type
-    assert actual_df.index.dtype == 'object'
-    assert actual_df.columns.dtype == 'object'
+    assert pd.api.types.is_string_dtype(actual_df.index.dtype)
+    assert pd.api.types.is_string_dtype(actual_df.columns.dtype)
+    assert actual_df.index.tolist() == origin_df.index.tolist()
+    assert actual_df.columns.tolist() == origin_df.columns.tolist()

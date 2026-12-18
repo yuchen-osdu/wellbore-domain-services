@@ -24,7 +24,7 @@ from starlette.requests import Request
 from app.clients.storage_service_client import get_storage_record_service
 from app.model.osdu_record_id import split_record_id_version, WellboreMarkerSetId
 from app.routers.common_parameters import REQUIRED_ROLES_READ, REQUIRED_ROLES_WRITE
-from app.routers.ddms_v3.ddms_v3_utils import DMSV3RouterUtils
+from app.routers.record_validation import DMSV3RouterUtils
 from app.routers.record_utils import fetch_record
 from app.context import Context, get_ctx
 from app.utils import load_schema_example

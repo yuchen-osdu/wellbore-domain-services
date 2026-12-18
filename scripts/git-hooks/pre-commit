@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Fast checks mirroring the CI build stage (~20 s). Full unit tests run in pre-push.
+# Enable once per clone:   git config core.hooksPath scripts/git-hooks
+# Checks the staged content (not the working tree). Never bypass with --no-verify.
+set -euo pipefail
+. "$(dirname "$0")/_common.sh"
+
+PY="$(find_python)" || die "pre-commit: no .venv found (run 'uv sync --extra dev', or set WDMS_VENV)"
+PYLINT_FAIL_UNDER="${PYLINT_FAIL_UNDER:-9.01}"   # exact baseline 9.0196 on 2026-11-09; raise it, never lower it
+fail=0
+
+staged=$(git diff --cached --name-only)
+
+# Export exactly what is staged.
+tree=$(mktemp -d); trap 'rm -rf "$tree"' EXIT
+git checkout-index --all --prefix="$tree/"
+cd "$tree"
+
+# CI job verify_existing_requirements: lock and exports must match pyproject.toml.
+if grep -qE '^(pyproject\.toml|uv\.lock|requirements(_dev)?\.txt)$' <<<"$staged"; then
+  step "uv.lock and requirements exports are in sync"
+  INDEX_URL="https://community.opengroup.org/api/v4/projects/465/packages/pypi/simple"
+  if quiet uv lock --locked; then
+    for spec in "requirements.txt:" "requirements_dev.txt:--extra dev"; do
+      f="${spec%%:*}"; extra="${spec#*:}"
+      # shellcheck disable=SC2086
+      { echo "--extra-index-url ${INDEX_URL}"; uv export --quiet --locked --no-hashes --no-emit-project $extra --format requirements-txt; } > "$f.expected"
+      diff -q "$f.expected" "$f" >/dev/null || { echo "$f is stale: run ./scripts/regenerate-requirements.sh"; fail=1; }
+    done
+  else
+    echo "uv.lock is out of date: run ./scripts/regenerate-requirements.sh"; fail=1
+  fi
+fi
+
+if grep -qE '\.py$|^\.importlinter$|^pyproject\.toml$' <<<"$staged"; then
+  step "Import contracts (.importlinter)"
+  if LINT="$(venv_tool lint-imports)"; then
+    quiet "$LINT" --no-cache || fail=1
+  else
+    echo "lint-imports not found in $(dirname "$PY"): run 'uv sync --extra dev'"; fail=1
+  fi
+
+  step "pylint app (CI job 'pylint', must stay >= ${PYLINT_FAIL_UNDER})"
+  rc=0; out=$("$PY" -m pylint app --fail-under="$PYLINT_FAIL_UNDER" --score=y --reports=n 2>&1) || rc=$?
+  if grep -q 'rated at' <<<"$out"; then
+    grep 'rated at' <<<"$out"
+    [ "$rc" -eq 0 ] || { echo "pylint score is below ${PYLINT_FAIL_UNDER}"; fail=1; }
+  else
+    printf '%s\n' "$out" | tail -20; echo "pylint did not run (exit $rc)"; fail=1
+  fi
+
+  step "OpenAPI spec unchanged (tests/unit/spec)"
+  if ! quiet "$PY" -m pytest -q -p no:randomly -p no:cacheprovider tests/unit/spec; then
+    echo "The staged code does not generate the staged docs/api/community/v1/openapi.json."
+    echo "Refactor: fix the code. Intended API change: run 'pytest tests/unit/spec' (it rewrites the spec) and stage the file."
+    fail=1
+  fi
+fi
+
+[ "$fail" -eq 0 ] || die "
+pre-commit failed"
+printf '\n\033[32mpre-commit passed\033[0m\n'

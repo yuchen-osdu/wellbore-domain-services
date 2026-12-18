@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# Config attributes such as partition_url are added at runtime.
+# pylint: disable=no-member
 from app.conf import Config
 from osdu.core.api.storage.tenant import Tenant
 
@@ -42,13 +44,6 @@ async def resolve_tenant(data_partition_id: str) -> Tenant:
             data_partition_id=data_partition_id,
             project_id='',
             bucket_name=Config.az_bulk_container
-        )
-
-    if Config.cloud_provider.value == 'ibm':
-        return Tenant(
-            data_partition_id=data_partition_id,
-            project_id=Config.default_data_tenant_project_id.value,
-            bucket_name='logstore-osdu-ibm'
         )
 
     if Config.cloud_provider.value == 'aws':
