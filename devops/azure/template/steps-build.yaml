@@ -66,19 +66,16 @@ steps:
   inputs:
     targetType: 'inline'
     script: |
-      current_utc_date=`date --utc`
+      current_utc_date=`date -u +%Y-%m-%dT%H:%M:%SZ`
       echo $current_utc_date
 
       echo ----- BUILD IMAGE ------------
-      docker build -t=$(app):$(tag_name) \
-                   -t=$(app):latest \
-                   --rm . -f ./build/Dockerfile \
-                   --build-arg PIP_WHEEL_DIR=python-packages \
-                   --build-arg build_date="$current_utc_date" \
-                   --build-arg build_number="$(Build.BuildNumber)" \
-                   --build-arg commit_id=$(commit_id) \
-                   --build-arg build_origin="AzureDevops build/$(Build.DefinitionName)" \
-                   --build-arg commit_branch=$(Build.SourceBranch)
+      make docker-build \
+        IMAGE_TAG="$(app):$(tag_name)" \
+        EXTRA_TAGS="-t=$(app):latest" \
+        DOCKER_BUILD_ARGS="--build-arg PIP_WHEEL_DIR=python-packages --build-arg build_date=$current_utc_date --build-arg build_number=$(Build.BuildNumber) --build-arg commit_id=$(commit_id) --build-arg build_origin=\"AzureDevops build/$(Build.DefinitionName)\" --build-arg commit_branch=$(Build.SourceBranch) --build-arg commit_message=\"$COMMIT_MESSAGE\""
+  env:
+    COMMIT_MESSAGE: $(Build.SourceVersionMessage)
 
 
 - ${{ each postBuildTemplate in parameters.postBuildTemplates }}:

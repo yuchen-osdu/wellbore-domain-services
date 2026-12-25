@@ -21,10 +21,25 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
 OTLP_TRACES_ENDPOINT_ENV = "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"
+OTEL_EXPORTER_OTLP_ENDPOINT = "OTEL_EXPORTER_OTLP_ENDPOINT"
+OTEL_EXPORTER_OTLP_PROTOCOL = "OTEL_EXPORTER_OTLP_PROTOCOL"
 
 
 def get_tracer():
     return trace.get_tracer(__name__)
+
+
+def get_otlp_endpoint() -> str | None:
+    endpoint = os.environ.get(OTEL_EXPORTER_OTLP_ENDPOINT)
+    if endpoint is None:
+        return None
+    endpoint = endpoint.strip()
+    return endpoint or None
+
+
+def get_otlp_protocol() -> str:
+    protocol = os.environ.get(OTEL_EXPORTER_OTLP_PROTOCOL, "grpc")
+    return (protocol or "grpc").strip().lower()
 
 
 def _create_azure_exporter(connection_str):
@@ -43,6 +58,20 @@ def _create_aws_exporter(endpoint):
     from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 
     return OTLPSpanExporter(endpoint=endpoint)
+
+
+def _create_otlp_span_exporter(protocol: str):
+    # No endpoint argument: the SDK reads OTEL_EXPORTER_OTLP_ENDPOINT, appends
+    # /v1/traces for HTTP, and chooses TLS from the URL scheme.
+    if protocol in ("http/protobuf", "http/json", "http"):
+        from opentelemetry.exporter.otlp.proto.http.trace_exporter import (
+            OTLPSpanExporter,
+        )
+        return OTLPSpanExporter()
+    from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import (  # pylint: disable=import-error,no-name-in-module
+        OTLPSpanExporter,
+    )
+    return OTLPSpanExporter()
 
 
 def initialize_tracer(*, service_name: str, config):
@@ -79,7 +108,13 @@ def initialize_tracer(*, service_name: str, config):
         else:
             print(f"{OTLP_TRACES_ENDPOINT_ENV} not set, no trace will be exported")
     else:
-        print("No trace will be exported")
+        otlp_endpoint = get_otlp_endpoint()
+        if otlp_endpoint:
+            protocol = get_otlp_protocol()
+            print(f"Registering OpenTelemetry OTLPSpanExporter ({protocol})")
+            exporter = _create_otlp_span_exporter(protocol)
+        else:
+            print("No trace will be exported")
 
     if exporter is not None:
         processor = BatchSpanProcessor(exporter)

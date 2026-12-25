@@ -18,7 +18,7 @@ from app.model.osdu_record_id import split_record_id_version
 from app.context import Context, get_ctx
 from app.utils import OpenApiHandler
 
-from app.routers.ddms_v3.ddms_v3_utils import DMSV3RouterUtils
+from app.routers.record_validation import DMSV3RouterUtils
 from app.routers.common_parameters import (REQUEST_DATA_BODY_SCHEMA,
                                            REQUIRED_ROLES_READ,
                                            REQUIRED_ROLES_WRITE,
@@ -31,7 +31,7 @@ from app.routers.common_parameters import (REQUEST_DATA_BODY_SCHEMA,
                                            BULK_READ_NOTE,
                                            BULK_WRITE_NOTE)
 
-from app.routers.bulk.bulk_routes_dependencies import get_bulk_id_access, BulkIdAccess, get_data_parameters
+from app.routers.dependency.bulk_dependencies import get_bulk_id_access, BulkIdAccess, get_data_parameters
 from app.routers.bulk.utils import get_df_validation_func, set_bulk_field_and_send_record, get_data_consistency_checks
 
 # imports for session manipulation
@@ -64,7 +64,7 @@ from app.bulk_persistence import (DataFrameValidationFunc,
 from ..record_utils import fetch_record
 from ..dependency import FetchRecordPartialDependency, FetchRecordDependency, GetRecordFunction
 from ..common_parameters import sessions_body_examples, successful_get_bulk_data_responses_examples
-from .bulk_routes_dependencies import BulkIO, get_bulk_io
+from app.routers.dependency.bulk_dependencies import BulkIO, get_bulk_io
 from app.bulk_persistence.constants import READ_MAX_COLUMNS_COUNT
 from app.helper.logger import get_logger
 
@@ -156,6 +156,9 @@ async def post_chunk_data(record_id: str,
                           bulk_io: BulkIO = Depends(get_bulk_io),
                           df_validation_func: DataFrameValidationFunc = Depends(get_df_validation_func),
                           ) -> DataframeBasicDescribe:
+    record = await fetch_record(get_ctx(), record_id)
+    DMSV3RouterUtils.raise_if_not_osdu_right_entity_kind(record, request.state)
+
     # fetch the session
     i_session = await with_session.get_session(record_id, session_id)
     if i_session.session.state != SessionState.Open:
@@ -224,7 +227,7 @@ async def get_data_version(
     try:
         bulk_uri = bulk_uri_access.get_bulk_uri(record=record)
     except ValueError:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                             detail='Record contains an invalid bulk URI')
 
     try:
@@ -286,7 +289,7 @@ async def complete_session(
     session_id: UUID,
     request: Request,
     ctx: Context = Depends(get_ctx),
-    update_request: UpdateSessionState = Body(..., examples=sessions_body_examples),
+    update_request: UpdateSessionState = Body(..., openapi_examples=sessions_body_examples),
     with_session: WithSessionStorages = Depends(get_session_dependencies),
     bulk_io: BulkIO = Depends(get_bulk_io),
     bulk_uri_access: BulkIdAccess = Depends(get_bulk_id_access),
@@ -313,7 +316,7 @@ async def complete_session(
                     try:
                         previous_bulk_uri = bulk_uri_access.get_bulk_uri(record)
                     except ValueError:
-                        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                                             detail=f'Record with version {i_session.session.fromVersion} from which '
                                                    f'update contains an invalid bulk URI')
 
@@ -351,6 +354,8 @@ async def complete_session(
 
         # --------  SESSION ABANDON SEQUENCE ----------------------
         if update_request.state == UpdateSessionStateValue.Abandon:
+            record = await fetch_record(ctx, record_id)
+            DMSV3RouterUtils.raise_if_not_osdu_right_entity_kind(record, request.state)
             async with sessions_storage.initiate_abandon(tenant, record_id, session_id) as abandon_guard:
                 # get the session if some information is needed
                 i_session: SessionInternal = abandon_guard.session

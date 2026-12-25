@@ -14,3 +14,7 @@ data:
   BASE_BUCKET: "wellbore"
   CLOUD_PROVIDER: "baremetal"
   DE_CLIENT_CFG_TIMEOUT: "30"
+  {{- if .Values.data.otelExporterEndpoint }}
+  OTEL_EXPORTER_OTLP_ENDPOINT: {{ .Values.data.otelExporterEndpoint | quote }}
+  OTEL_EXPORTER_OTLP_PROTOCOL: {{ .Values.data.otelExporterProtocol | quote }}
+  {{- end }}

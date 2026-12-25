@@ -85,12 +85,6 @@ class AzureContextLoggerAdapter(logging.LoggerAdapter):
         if ctx.partition_id:
             properties.setdefault('data-partition-id', ctx.partition_id)
 
-        if ctx.app_key:
-            properties.setdefault('app-key', ctx.app_key)
-
-        if ctx.api_key:
-            properties.setdefault('api-key', ctx.api_key)
-
         return properties
 
     def process(self, msg, kwargs):
@@ -150,7 +144,7 @@ def create_azure_logger(*, service_name, az_ai_connection_str, az_logger_level):
     logger_provider = LoggerProvider(resource=resource)
     set_logger_provider(logger_provider)
     if az_ai_connection_str:
-        exporter = AzureMonitorLogExporter(connection_string=az_ai_connection_str)
+        exporter = AzureMonitorLogExporter(connection_string=az_ai_connection_str)  # pylint: disable=abstract-class-instantiated
         logger_provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
 
     az_handler = LoggingHandler()

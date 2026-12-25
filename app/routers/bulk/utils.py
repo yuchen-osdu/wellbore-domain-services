@@ -10,7 +10,7 @@ from app.bulk_persistence import (
 from app.clients.storage_service_client import get_storage_record_service
 from app.consistency.wellpressuretestrawmeasurement_consistency import WellPressureTestRawMeasurementConsistencyChecks
 from app.context import Context
-from app.routers.bulk.bulk_routes_dependencies import BulkIdAccess
+from app.routers.dependency.bulk_dependencies import BulkIdAccess
 
 from app.consistency import (
     NoConsistencyChecks,

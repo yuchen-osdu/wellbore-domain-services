@@ -12,8 +12,9 @@ from app.clients.storage_service_client import get_storage_record_service
 from app.context import Context, get_ctx
 from app.model.api_configuration import APIConfiguration
 from app.model.osdu_record_id import split_record_id_version
-from app.routers.bulk.bulk_routes_dependencies import BulkIdAccess, get_bulk_id_access
-from app.routers.ddms_v3.ddms_v3_utils import get_api_config, DMSV3RouterUtils
+from app.routers.dependency.bulk_dependencies import BulkIdAccess, get_bulk_id_access
+from app.routers.ddms_v3.ddms_v3_utils import get_api_config
+from app.routers.record_validation import DMSV3RouterUtils
 from app.routers.common_parameters import BULK_URI_RULES, REQUIRED_ROLES_WRITE
 from app.routers.delete.delete_bulk_data import delete_record
 from app.routers.record_utils import fetch_record
@@ -36,7 +37,7 @@ def validate_record_id(api_config: APIConfiguration = Depends(get_api_config),
         for error_detail in e.errors():
             error_msg += error_detail.get('msg')
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=f"Invalid recordID: {error_msg}"
         )
 

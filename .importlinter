@@ -1,0 +1,111 @@
+# Import contracts for wellbore-domain-services: the intended structure, checked by import-linter.
+#
+#   lint-imports        (import-linter is a dev dependency: uv sync --extra dev)
+#
+# Each contract describes the target structure. The `ignore_imports` entries are the
+# existing violations as of 2026-11-09. They are the structural refactor backlog:
+# remove an entry when you fix it, and never add one to make a new change pass.
+#
+# Every module directly under app/ and app/routers/ must be named in a contract below.
+# tests/unit/structure/import_contracts_test.py fails when a new one is not.
+
+[importlinter]
+root_package = app
+include_external_packages = False
+
+[importlinter:contract:only-app-factory-uses-routers]
+name = Only the app factory, middleware and lifespan may import the HTTP layer (app.routers)
+type = forbidden
+source_modules =
+    app.auth
+    app.bulk_persistence
+    app.clients
+    app.conf
+    app.consistency
+    app.context
+    app.errors
+    app.helper
+    app.injector
+    app.model
+    app.pool_executor
+    app.schemas
+    app.tenant
+    app.utils
+forbidden_modules =
+    app.routers
+    app.wdms_app
+ignore_imports =
+    # Exception type and handler live in the router; move both to app.errors.
+    app.errors.exception_handlers -> app.routers.bulk.statistics_routes
+
+[importlinter:contract:feature-routers-independent]
+name = Feature routers do not import each other (share code via common_parameters, record_utils, record_validation, dependency)
+type = independence
+modules =
+    app.routers.about
+    app.routers.bulk
+    app.routers.ddms_v3
+    app.routers.delete
+    app.routers.log_recognition
+    app.routers.probes
+    app.routers.schemas
+    app.routers.sessions
+# app/routers/search has no __init__.py, so it is not part of the package graph.
+ignore_imports =
+    # Record deletion is domain logic called by several ddms_v3 routers.
+    app.routers.ddms_v3.generic_ddms_v3 -> app.routers.delete.delete_bulk_data
+    app.routers.ddms_v3.wellbore_trajectory_ddms_v3 -> app.routers.delete.delete_bulk_data
+    app.routers.ddms_v3.welllog_ddms_v3 -> app.routers.delete.delete_bulk_data
+    # bulk <-> sessions cycle.
+    app.routers.bulk.bulk_routes -> app.routers.sessions
+    app.routers.sessions -> app.routers.bulk.utils
+
+[importlinter:contract:shared-router-code-is-below-features]
+name = Shared router modules do not import feature routers
+type = forbidden
+source_modules =
+    app.routers.common_parameters
+    app.routers.dependency
+    app.routers.record_utils
+    app.routers.record_validation
+forbidden_modules =
+    app.routers.about
+    app.routers.bulk
+    app.routers.ddms_v3
+    app.routers.delete
+    app.routers.log_recognition
+    app.routers.probes
+    app.routers.schemas
+    app.routers.sessions
+
+[importlinter:contract:model-is-a-leaf]
+name = app.model depends only on itself, conf and helpers (no persistence, consistency or clients)
+type = forbidden
+source_modules =
+    app.model
+forbidden_modules =
+    app.bulk_persistence
+    app.clients
+    app.consistency
+    app.injector
+    app.context
+ignore_imports =
+    # BulkURI is a value type; it belongs in model, not bulk_persistence.
+    app.model.log_bulk -> app.bulk_persistence
+    # API configuration wires consistency checks; it is configuration, not model.
+    app.model.api_configuration -> app.consistency
+    app.model.api_configuration -> app.consistency.wellpressuretestrawmeasurement_consistency
+
+[importlinter:contract:no-cycles-between-packages]
+name = No import cycles between sibling packages (app.*, app.routers.*)
+type = acyclic_siblings
+ancestors =
+    app
+ignore_imports =
+    # Minimal cut set suggested by import-linter; each one closes a package cycle.
+    app.context -> app.injector.app_injector
+    app.injector.main_injector -> app.bulk_persistence
+    app.model.log_bulk -> app.bulk_persistence
+    app.model.api_configuration -> app.consistency
+    app.model.api_configuration -> app.consistency.wellpressuretestrawmeasurement_consistency
+    app.routers.sessions -> app.routers.bulk.utils

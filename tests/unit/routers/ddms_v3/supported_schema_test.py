@@ -175,7 +175,7 @@ async def test_invalid_welllog_schema(client):
     ]
 
     response = await client.post(url="/ddms/v3/welllogs", json=json, headers={"content-type": "application/json"})
-    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY  # With jsonschema check the actual schema
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT  # With jsonschema check the actual schema
     # is tested and 422 is returned instead of 400
     assert "Unevaluated properties are not allowed ('ReferenceCurveID' was unexpected)" in response.json().get(
         "errors")
@@ -200,7 +200,7 @@ async def test_invalid_markerset_schema(client):
         }
     ]
     response = await client.post(url="/ddms/v3/wellboremarkersets", json=json , headers={"content-type": "application/json"})
-    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert "Unevaluated properties are not allowed ('AvailableMarkerProperties' was unexpected)" in response.json().get(
         "errors"
     )
@@ -224,7 +224,7 @@ async def test_invalid_trajectory_schema(client):
 
     ]
     response = await client.post(url="/ddms/v3/wellboretrajectories", json=json , headers={"content-type": "application/json"})
-    assert response.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+    assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
     assert "Unevaluated properties are not allowed ('AppliedOperations' was unexpected)" in response.json().get(
         "errors"
     )

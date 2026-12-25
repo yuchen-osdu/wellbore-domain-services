@@ -20,7 +20,7 @@ from starlette.responses import JSONResponse
 from odes_storage.models import Record
 
 from app.routers.record_utils import fetch_record_dependency, fetch_latest_version_record_dependency
-from app.routers.bulk.bulk_routes_dependencies import get_bulk_id_access, BulkIdAccess, get_bulk_io
+from app.routers.dependency.bulk_dependencies import get_bulk_id_access, BulkIdAccess, get_bulk_io
 
 from app.bulk_persistence.statistics_models import BulkDataStatisticsResponse
 from app.bulk_persistence import statistics_exceptions
@@ -175,7 +175,7 @@ async def get_bulk_statistics_version(
     try:
         bulk_uri = bulk_uri_access.get_bulk_uri(record=record)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                             detail='Record contains an invalid bulk URI') from e
     if not bulk_uri.is_valid():
         raise BulkRecordNotFound(record_id=record.id).raise_as_http()
@@ -227,10 +227,10 @@ async def compute_bulk_statistics(
     try:
         bulk_uri = bulk_uri_access.get_bulk_uri(record=record)
     except ValueError as e:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                             detail='Record contains an invalid bulk URI') from e
     if not bulk_uri.is_valid():
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                             detail='Record contains an invalid bulk URI')
 
     try:

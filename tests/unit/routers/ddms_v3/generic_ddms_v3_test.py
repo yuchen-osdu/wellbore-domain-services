@@ -101,7 +101,7 @@ async def test_get_entity_versions_success(mocker, app_configurable_with_testcli
     }
     expected_response = RecordVersions.model_validate(record_versions_data)
     mocked_storage_client = mocker.Mock(spec=StorageRecordServiceClient)
-    mocked_storage_client.get_record.return_value = Record.parse_obj(record_json)
+    mocked_storage_client.get_record.return_value = Record.model_validate(record_json)
     mocked_storage_client.get_all_record_versions.return_value = expected_response
 
     _, client = app_configurable_with_testclient(
@@ -130,7 +130,7 @@ async def test_get_entity_versions_with_version_suffix_success(mocker, app_confi
     }
     expected_response = RecordVersions.model_validate(record_versions_data)
     mocked_storage_client = mocker.Mock(spec=StorageRecordServiceClient)
-    mocked_storage_client.get_record.return_value = Record.parse_obj(record_json)
+    mocked_storage_client.get_record.return_value = Record.model_validate(record_json)
     mocked_storage_client.get_all_record_versions.return_value = expected_response
 
     _, client = app_configurable_with_testclient(
@@ -224,7 +224,7 @@ async def test_post_entity_success(mocker, app_configurable_with_testclient, sam
         fake_data_partition_id=True,
         storage_client_mock=mocked_storage_client
     )
-    response = await client.post(url=base_url, data=record_data, headers={"content-type": "application/json"})
+    response = await client.post(url=base_url, content=record_data, headers={"content-type": "application/json"})
 
     assert response.status_code == 200
     assert mocked_storage_client.create_or_update_records.call_count == 1
@@ -245,7 +245,7 @@ async def test_post_entity_bad_request_on_validation_error(mocker, app_configura
         fake_data_partition_id=True,
         storage_client_mock=mocked_storage_client,
     )
-    response = await client.post(url=base_url, data=record_data, headers={"content-type": "application/json"})
+    response = await client.post(url=base_url, content=record_data, headers={"content-type": "application/json"})
 
     assert response.status_code == 422
     assert mocked_storage_client.create_or_update_records.call_count == 0
